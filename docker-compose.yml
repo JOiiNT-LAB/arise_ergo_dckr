@@ -1,30 +1,10 @@
 # ARISE Ergo v2. The FIWARE stack is not here: it is the shared arise_fiware
 # repository (Orion-LD on 1026, Grafana on 3000), started separately; start.sh
-# starts it when it finds it and registers this project's data there.
+# starts it when it finds it and registers this project's data there. The optional
+# LLM advisor uses the host's Ollama (systemd, port 11434), not a container.
 name: arise_ergo_v2
 
 services:
-
-  # ── LOCAL LLM (optional) ───────────────────────────
-  # Only started with `docker compose --profile llm up -d`; used by the
-  # ergo_advisor node (launch argument use_llm:=true). Pull a model once with
-  # `docker exec ollama ollama pull qwen2.5:7b-instruct`.
-
-  ollama:
-    image: ollama/ollama:latest
-    container_name: ollama
-    network_mode: host
-    profiles: ["llm"]
-    volumes:
-      - ollama:/root/.ollama
-    # NVIDIA GPU (requires nvidia-container-toolkit on the host):
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: all
-    #           capabilities: [gpu]
 
   # ── ARISE ERGONOMICS ───────────────────────────────
 
@@ -55,6 +35,3 @@ services:
     # attached — which is exactly the case arise_ergo_test.launch.py serves.
     stdin_open: true
     tty: true
-
-volumes:
-  ollama: ~

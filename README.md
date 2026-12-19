@@ -213,16 +213,15 @@ Every node follows `/humans/bodies/tracked` and creates or removes the per-body 
 The LLM never computes or changes the scores: RULA/REBA stay deterministic. If the model is not running, times out or returns an unusable answer, the node publishes a template text instead (`generated_by_llm: false`), so the topic keeps working without the LLM.
 
 ```bash
-# On the host: start the optional ollama service and pull a model once
-docker compose --profile llm up -d
-docker exec ollama ollama pull qwen2.5:7b-instruct
+# On the host, once: Ollama as a systemd service (https://ollama.com/download), then
+ollama pull gemma4:12b
 
-# Inside the container
+# Inside the container (network_mode: host, so 127.0.0.1:11434 is the host's Ollama)
 ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py use_llm:=true
 ros2 topic echo /humans/bodies/<id>/ergo_advice   # <id> from /humans/bodies/tracked
 ```
 
-Node parameters: `llm_url` (default `http://127.0.0.1:11434`), `model` (`qwen2.5:7b-instruct`), `timeout_s` (`20.0`), `language` (`en` or `it`). A 7B model runs on CPU with a few seconds of latency per alert; uncomment the `deploy` block of the `ollama` service in `docker-compose.yml` to use an NVIDIA GPU.
+Node parameters: `llm_url` (default `http://127.0.0.1:11434`), `model` (`gemma4:12b`), `timeout_s` (`20.0`), `language` (`en` or `it`). With `gemma4:12b` an answer takes 3–7 s, in Italian or English. The host's Ollama uses the GPU if it has one; there is no Ollama container any more.
 
 ### Testing without a camera
 

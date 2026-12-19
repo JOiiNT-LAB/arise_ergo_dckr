@@ -39,7 +39,7 @@ def generate_launch_description():
         'use_llm',
         default_value='false',
         description='Start ergo_advisor, which explains alerts with a local LLM '
-                    '(needs the ollama service: docker compose --profile llm up -d)')
+                    "(needs the host's Ollama on port 11434 with gemma4:12b)")
 
     body_ids = DeclareLaunchArgument(
         'body_ids',
