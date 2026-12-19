@@ -27,6 +27,11 @@ fi
 
 docker compose up -d --no-build arise_ergo
 
+# First start of a new container: build the workspace (the sources are bind-mounted, the
+# build stays in the container).
+docker exec arise_ergo_v2 bash -c '[ -f $ROS_WS/install/setup.bash ] || {
+  source /opt/ros/jazzy/setup.bash && cd $ROS_WS && colcon build --symlink-install; }'
+
 # Subscription and dashboard (waits up to 60 s for Orion-LD and Grafana).
 python3 fiware/register.py || echo "FIWARE registration failed: no history in Grafana" >&2
 
@@ -35,7 +40,7 @@ if [ -z "${NO_BROWSER:-}" ] && command -v xdg-open >/dev/null; then
 fi
 
 exec docker exec -it arise_ergo_v2 bash -lc '
-  source /opt/ros/humble/setup.bash
+  source /opt/ros/jazzy/setup.bash
   source /home/ros_user/catkin_ws/install/setup.bash
   exec ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py body_min_age:=4.0 "$@"
 ' _ "$@"

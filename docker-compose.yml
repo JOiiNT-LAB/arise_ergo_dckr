@@ -29,14 +29,10 @@ services:
   # ── ARISE ERGONOMICS ───────────────────────────────
 
   arise_ergo:
-    image: arise_ergo_v2:humble
+    image: arise_ergo_v2:jazzy
     build:
       context: .
-      dockerfile: Dockerfile
-      args:
-        HOME: /home/ros_user
-        ROS_WS: /home/ros_user/catkin_ws
-        ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-26}
+      dockerfile: Dockerfile.jazzy
     container_name: arise_ergo_v2
     privileged: true
     network_mode: host
@@ -50,9 +46,6 @@ services:
       - "$HOME/.Xauthority:/root/.Xauthority:rw"
       - "/tmp/.X11-unix:/tmp/.X11-unix:rw"
       - "./components/hri_body_detect:/home/ros_user/catkin_ws/src/hri_body_detect"
-      - "./components/hri_rviz:/home/ros_user/catkin_ws/src/hri_rviz"
-      - "./components/human_description:/home/ros_user/catkin_ws/src/human_description"
-      - "./components/hri_msgs:/home/ros_user/catkin_ws/src/hri_msgs"
       - "./components/arise_ergo_msgs:/home/ros_user/catkin_ws/src/arise_ergo_msgs"
       - "./components/arise_ergo_core:/home/ros_user/catkin_ws/src/arise_ergo_core"
       - "./launch:/home/ros_user/catkin_ws/launch"

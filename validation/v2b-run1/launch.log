@@ -1,0 +1,99 @@
+[INFO] [launch]: All log files can be found below /home/ros_user/.ros/log/2026-12-19-20-02-51-952686-leandro-pitturelli-WS-1519
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [fake_body_publisher-1]: process started with pid [1522]
+[INFO] [body_selector-2]: process started with pid [1523]
+[INFO] [ergodata_calculator-3]: process started with pid [1524]
+[INFO] [rula_calculator-4]: process started with pid [1525]
+[INFO] [reba_calculator-5]: process started with pid [1526]
+[INFO] [ergo_alert-6]: process started with pid [1527]
+[INFO] [orion_bridge-7]: process started with pid [1528]
+[fake_body_publisher-1] [INFO] [1797706972.089014947] [fake_body_publisher]: Publishing a synthetic body skeleton at 30 Hz — 6 postures, 6s each, bodies ['default']
+[orion_bridge-7] [INFO] [1797706972.108956002] [orion_bridge]: Bridge started — mirroring /humans/bodies/<body_id>/ergo_data to http://127.0.0.1:1026, tenant 'arise_ergo'
+[fake_body_publisher-1] [INFO] [1797706972.115014324] [fake_body_publisher]: Posture [default] -> neutral standing
+[body_selector-2] [INFO] [1797706972.792622870] [body_selector]: Following body: default
+[orion_bridge-7] [INFO] [1797706973.816375965] [orion_bridge]: Body tracked: default
+[rula_calculator-4] [INFO] [1797706973.824166973] [rula_calculator]: Body tracked: default
+[reba_calculator-5] [INFO] [1797706973.824171101] [reba_calculator]: Body tracked: default
+[ergo_alert-6] [INFO] [1797706973.824202920] [ergo_alert]: Body tracked: default
+[ergodata_calculator-3] [INFO] [1797706973.826127606] [ergodata_calculator]: Body tracked: default
+[ergo_alert-6] [INFO] [1797706973.894395567] [ergo_alert]: Ergo alert [default] -> RULA score within acceptable limits (RULA=2)
+[orion_bridge-7] [INFO] [1797706973.898433643] [orion_bridge]: Entity urn:ngsi-ld:ErgoData:operator ready (409)
+[fake_body_publisher-1] [INFO] [1797706978.082431337] [fake_body_publisher]: Posture [default] -> arms forward 60deg
+[fake_body_publisher-1] [INFO] [1797706984.082143646] [fake_body_publisher]: Posture [default] -> arms overhead
+[fake_body_publisher-1] [INFO] [1797706990.082315529] [fake_body_publisher]: Posture [default] -> bent 70deg reaching
+[ergo_alert-6] [INFO] [1797706990.094107984] [ergo_alert]: Ergo alert [default] -> RULA score elevated: further investigation recommended (RULA=5)
+[fake_body_publisher-1] [INFO] [1797706996.082124921] [fake_body_publisher]: Posture [default] -> trunk twisted
+[ergo_alert-6] [INFO] [1797706996.093961028] [ergo_alert]: Ergo alert [default] -> RULA score within acceptable limits (RULA=4)
+[fake_body_publisher-1] [INFO] [1797707002.082377715] [fake_body_publisher]: Posture [default] -> walking in place
+[fake_body_publisher-1] [INFO] [1797707008.082139086] [fake_body_publisher]: Posture [default] -> neutral standing
+[fake_body_publisher-1] [INFO] [1797707014.082296993] [fake_body_publisher]: Posture [default] -> arms forward 60deg
+[fake_body_publisher-1] [INFO] [1797707020.081762739] [fake_body_publisher]: Posture [default] -> arms overhead
+[fake_body_publisher-1] [INFO] [1797707026.081627464] [fake_body_publisher]: Posture [default] -> bent 70deg reaching
+[ergo_alert-6] [INFO] [1797707026.093284124] [ergo_alert]: Ergo alert [default] -> RULA score elevated: further investigation recommended (RULA=5)
+[fake_body_publisher-1] [INFO] [1797707032.082765993] [fake_body_publisher]: Posture [default] -> trunk twisted
+[ergo_alert-6] [INFO] [1797707032.093277582] [ergo_alert]: Ergo alert [default] -> RULA score within acceptable limits (RULA=4)
+[fake_body_publisher-1] [INFO] [1797707038.082556649] [fake_body_publisher]: Posture [default] -> walking in place
+[fake_body_publisher-1] [INFO] [1797707044.082466880] [fake_body_publisher]: Posture [default] -> neutral standing
+[fake_body_publisher-1] [INFO] [1797707050.082830052] [fake_body_publisher]: Posture [default] -> arms forward 60deg
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT) again, ignoring...
+[INFO] [orion_bridge-7]: sending signal 'SIGINT' to process[orion_bridge-7]
+[INFO] [ergo_alert-6]: sending signal 'SIGINT' to process[ergo_alert-6]
+[INFO] [reba_calculator-5]: sending signal 'SIGINT' to process[reba_calculator-5]
+[INFO] [rula_calculator-4]: sending signal 'SIGINT' to process[rula_calculator-4]
+[INFO] [ergodata_calculator-3]: sending signal 'SIGINT' to process[ergodata_calculator-3]
+[INFO] [body_selector-2]: sending signal 'SIGINT' to process[body_selector-2]
+[INFO] [fake_body_publisher-1]: sending signal 'SIGINT' to process[fake_body_publisher-1]
+[ergodata_calculator-3] Traceback (most recent call last):
+[ergodata_calculator-3]   File "/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/ergodata_calculator", line 33, in <module>
+[ergodata_calculator-3]     sys.exit(load_entry_point('arise-ergo-core', 'console_scripts', 'ergodata_calculator')())
+[ergodata_calculator-3]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[ergodata_calculator-3]   File "/home/ros_user/catkin_ws/build/arise_ergo_core/arise_ergo_core/ergodata_calculator_node.py", line 479, in main
+[ergodata_calculator-3]     rclpy.spin(ergo_data_calculator)
+[ergodata_calculator-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[ergodata_calculator-3]     executor.spin_once()
+[ergodata_calculator-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[ergodata_calculator-3]     self._spin_once_impl(timeout_sec)
+[ergodata_calculator-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[ergodata_calculator-3]     handler, entity, node = self.wait_for_ready_callbacks(
+[ergodata_calculator-3]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[ergodata_calculator-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[ergodata_calculator-3]     return next(self._cb_iter)
+[ergodata_calculator-3]            ^^^^^^^^^^^^^^^^^^^
+[ergodata_calculator-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 781, in _wait_for_ready_callbacks
+[ergodata_calculator-3]     wait_set.wait(timeout_nsec)
+[ergodata_calculator-3] KeyboardInterrupt
+[reba_calculator-5] Traceback (most recent call last):
+[reba_calculator-5]   File "/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/reba_calculator", line 33, in <module>
+[ergo_alert-6] Traceback (most recent call last):
+[ergo_alert-6]   File "/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/ergo_alert", line 33, in <module>
+[orion_bridge-7] Traceback (most recent call last):
+[orion_bridge-7]   File "/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/orion_bridge", line 33, in <module>
+[reba_calculator-5]     sys.exit(load_entry_point('arise-ergo-core', 'console_scripts', 'reba_calculator')())
+[reba_calculator-5]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[reba_calculator-5]   File "/home/ros_user/catkin_ws/build/arise_ergo_core/arise_ergo_core/reba_calculator_node.py", line 49, in main
+[reba_calculator-5]     node.destroy_node()
+[reba_calculator-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1968, in destroy_node
+[reba_calculator-5]     self.__node.destroy_when_not_in_use()
+[reba_calculator-5] KeyboardInterrupt
+[ergo_alert-6]     sys.exit(load_entry_point('arise-ergo-core', 'console_scripts', 'ergo_alert')())
+[ergo_alert-6]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[ergo_alert-6]   File "/home/ros_user/catkin_ws/build/arise_ergo_core/arise_ergo_core/ergo_alert_node.py", line 72, in main
+[ergo_alert-6]     node.destroy_node()
+[ergo_alert-6]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1968, in destroy_node
+[ergo_alert-6]     self.__node.destroy_when_not_in_use()
+[ergo_alert-6] KeyboardInterrupt
+[orion_bridge-7]     sys.exit(load_entry_point('arise-ergo-core', 'console_scripts', 'orion_bridge')())
+[orion_bridge-7]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[orion_bridge-7]   File "/home/ros_user/catkin_ws/build/arise_ergo_core/arise_ergo_core/orion_bridge.py", line 186, in main
+[orion_bridge-7]     node.destroy_node()
+[orion_bridge-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1968, in destroy_node
+[orion_bridge-7]     self.__node.destroy_when_not_in_use()
+[orion_bridge-7] KeyboardInterrupt
+[ERROR] [rula_calculator-4]: process has died [pid 1525, exit code -2, cmd '/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/rula_calculator --ros-args -r __node:=rula_calculator --params-file /tmp/launch_params_nxmh3mmj'].
+[ERROR] [fake_body_publisher-1]: process has died [pid 1522, exit code -2, cmd 'python3 /home/ros_user/catkin_ws/launch/fake_body_publisher.py --ros-args -p body_ids:=['default']'].
+[ERROR] [body_selector-2]: process has died [pid 1523, exit code -2, cmd '/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/body_selector --ros-args -r __node:=body_selector'].
+[ERROR] [ergodata_calculator-3]: process has died [pid 1524, exit code -2, cmd '/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/ergodata_calculator --ros-args -r __node:=ergodata_calculator --params-file /tmp/launch_params_9y2upjm3'].
+[ERROR] [reba_calculator-5]: process has died [pid 1526, exit code -2, cmd '/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/reba_calculator --ros-args -r __node:=reba_calculator --params-file /tmp/launch_params_j_bjx_o1'].
+[ERROR] [ergo_alert-6]: process has died [pid 1527, exit code -2, cmd '/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/ergo_alert --ros-args -r __node:=ergo_alert --params-file /tmp/launch_params_vsp2bx8x'].
+[ERROR] [orion_bridge-7]: process has died [pid 1528, exit code -2, cmd '/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/orion_bridge --ros-args -r __node:=orion_bridge --params-file /tmp/launch_params_gil8ni1y --params-file /tmp/launch_params_0neganhe'].

@@ -58,7 +58,7 @@ Fetch the ROS2 package submodules under `components/` (required before the first
 git submodule update --init --recursive
 ```
 
-Copy `.env.example` to `.env` if you need to change `ROS_DOMAIN_ID` (default `26`) — it's the single source of truth read by both `docker-compose.yml` and the Dockerfile build, so it only needs to be set in one place.
+Copy `.env.example` to `.env` if you need to change `ROS_DOMAIN_ID` (default `26`): `docker-compose.yml` passes it to the container's environment (the image does not bake it in, so `ROS_DOMAIN_ID=77 docker compose up -d` is enough for a test on another domain).
 
 The FIWARE services (Orion-LD, CrateDB, QuantumLeap, Grafana) are the shared [`arise_fiware`](https://github.com/JOiiNT-LAB/arise_fiware) stack. Clone it next to this repository once; `start.sh` starts it when Orion-LD is not running:
 
@@ -66,7 +66,7 @@ The FIWARE services (Orion-LD, CrateDB, QuantumLeap, Grafana) are the shared [`a
 git clone https://github.com/JOiiNT-LAB/arise_fiware.git ../arise_fiware
 ```
 
-Build the Docker image (compose project `arise_ergo_v2`, image `arise_ergo_v2:humble`, container `arise_ergo_v2`), then start it:
+Build the Docker image (compose project `arise_ergo_v2`, image `arise_ergo_v2:jazzy` from [Dockerfile.jazzy](Dockerfile.jazzy): ROS 2 Jazzy (Vulcanexus), Ubuntu 24.04, Python 3.12, container `arise_ergo_v2`), then start it:
 
 ```bash
 # Full rebuild without cache
@@ -89,24 +89,15 @@ docker exec -it arise_ergo_v2 bash
 
 ## 2. ROS2 Workspace Setup
 
-Inside the container, install dependencies and build the workspace:
+`start.sh` builds the workspace the first time a container starts. By hand, inside the container:
 
 ```bash
-# Update apt packages
-apt update
-
-# Update rosdep index
-rosdep update
-
-# Install all ROS dependencies declared in the workspace packages
-rosdep install --from-paths src --ignore-src -y
-
-# Build the workspace with symlink-install for faster iteration
+cd $ROS_WS
 colcon build --symlink-install
-
-# Source the workspace overlay
 source install/setup.bash
 ```
+
+Every dependency is in the image (apt and pip, see [Dockerfile.jazzy](Dockerfile.jazzy)); the workspace holds only `arise_ergo_core`, `arise_ergo_msgs` and `hri_body_detect` (bind-mounted from `components/`). The build lives in the container: after `docker compose down` or a new image, the next `start.sh` builds again.
 
 ---
 
@@ -132,8 +123,8 @@ ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py
 This ([launch/arise_ergo.launch.py](launch/arise_ergo.launch.py)) starts, in order:
 
 1. **RealSense camera** (`realsense2_camera`'s `rs_launch.py`) — publishes RGB/depth/pointcloud topics.
-2. **Body tracking** (`hri_body_detect`, upstream [ros4hri/hri_body_detect](https://github.com/ros4hri/hri_body_detect) 3.4.1, started as a lifecycle node by this launch file with `use_depth: true`; the RealSense driver runs with `align_depth.enable` so the depth is registered on the colour image) — detects up to five people with MediaPipe and a tracker, and publishes each one under a random body id, `/humans/bodies/<id>/`. It needs `hri_msgs` ≥ 2.3, which the image does not ship: it is the `components/hri_msgs` submodule, built from source in the workspace.
-3. **RViz2**, pre-loaded with [launch/human_ros4hri.rviz](launch/human_ros4hri.rviz) — Fixed Frame `camera_link`, the `hri_rviz` `Humans` (2D overlay on the camera image), `Skeletons3D` and `TF_HRI` displays, which follow whatever bodies are tracked. The `human.rviz` of `human_description` is written for the single id `default` (frames `*_default`, Fixed Frame `body_default`) and shows nothing with real ids.
+2. **Body tracking** (`hri_body_detect`, upstream [ros4hri/hri_body_detect](https://github.com/ros4hri/hri_body_detect) 3.4.1, built from source: it has no Jazzy release; started as a lifecycle node by this launch file with `use_depth: true`; the RealSense driver runs with `align_depth.enable` so the depth is registered on the colour image) — detects up to five people with MediaPipe and a tracker, and publishes each one under a random body id, `/humans/bodies/<id>/`. It needs `hri_msgs` ≥ 2.3: the image has 2.3.2 from apt.
+3. **RViz2**, pre-loaded with [launch/human_ros4hri.rviz](launch/human_ros4hri.rviz) — Fixed Frame `camera_link`, the camera image and the TF display, which shows the frames of every tracked body (`body_<id>`, `<link>_<id>`). The `hri_rviz` displays of v1 (2D overlay, 3D skeletons) are gone: neither `hri_rviz` nor `libhri` has a Jazzy binary.
 4. **`ergodata_calculator`** — computes joint angles (neck, trunk, arms, elbows, shoulders) and speed, publishing `ergo_data`. Trunk, neck and arms are measured from the 2D skeleton and the aligned depth, relative to a neutral posture reference — see [Posture measurement](#posture-measurement); the other angles come from the detector's body model (tf).
 5. **`rula_calculator`** — runs the RULA (Rapid Upper Limb Assessment) scoring algorithm on `ergo_data`, publishing `rula_score`.
 6. **`reba_calculator`** — runs the REBA (Rapid Entire Body Assessment) scoring algorithm on `ergo_data`, publishing `reba_score`.
@@ -148,6 +139,7 @@ Launch arguments:
 |---|---|---|
 | `use_rviz` | `true` | Set to `false` to skip RViz2 — required on headless hosts with no X11 session. |
 | `use_camera` | `true` | Set to `false` to skip the RealSense driver and feed the detector from something else (a rosbag, or a video republished on `/camera/camera/color/image_raw`, `.../color/camera_info`, `/camera/camera/aligned_depth_to_color/image_raw` and `.../aligned_depth_to_color/camera_info`). |
+| `use_depth` | `true` | `hri_body_detect` reads the aligned depth. `false` for a camera without depth (e.g. a webcam through `v4l2_camera`): position estimated from the face, angles may differ from the RealSense ones. |
 | `use_orion` | `true` | Set to `false` to skip `orion_bridge`, so a test does not write to Orion-LD. |
 | `tenant` | `arise_ergo` | NGSI-LD tenant of `orion_bridge`; empty for Orion's default tenant (v1). Change it together with `fiware/` (see [section 4](#4-fiware-stack)). |
 | `single_body` | `true` | Follow **one person only**: `body_selector` picks the body nearest to the camera and the nodes follow `/humans/bodies/selected` instead of `/humans/bodies/tracked`; `orion_bridge` writes it to the single entity `urn:ngsi-ld:ErgoData:operator`, whatever id the tracker gives it. Set to `false` to follow everybody, one entity per tracker id (see [ROS4HRI conventions](#ros4hri-conventions)). |
@@ -243,7 +235,7 @@ ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py
 # ROS2 side only, no FIWARE stack needed
 ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py use_orion:=false
 
-# Watch the synthetic skeleton frames in RViz2 (TF_HRI display; Skeletons3D needs the URDF of the real detector)
+# Watch the synthetic skeleton frames in RViz2 (TF display)
 ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py use_rviz:=true
 
 # Three simulated people, each one posture ahead of the previous

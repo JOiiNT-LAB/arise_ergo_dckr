@@ -80,8 +80,8 @@ def generate_launch_description():
         output='screen')
 
     # The fixture publishes the ids and the tf frames of each body, not their URDF, so
-    # of the displays in human_ros4hri.rviz only TF_HRI shows something (the frames of
-    # the synthetic skeletons); Skeletons3D needs the URDF the real detector publishes.
+    # of the displays in human_ros4hri.rviz only TF shows something (the frames of the
+    # synthetic skeletons); there is no camera image.
     rviz = Node(
         package='rviz2',
         executable='rviz2',

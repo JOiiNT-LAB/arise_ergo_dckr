@@ -29,6 +29,12 @@ def generate_launch_description():
         description='Start the RealSense driver — set to false to feed the detector '
                     'from something else (a rosbag, a video republished on the camera topics)')
 
+    use_depth = DeclareLaunchArgument(
+        'use_depth',
+        default_value='true',
+        description='hri_body_detect reads the aligned depth (RealSense). false: position '
+                    'estimated from the face, e.g. with a plain webcam (angles may differ)')
+
     use_orion = DeclareLaunchArgument(
         'use_orion',
         default_value='true',
@@ -99,7 +105,7 @@ def generate_launch_description():
         namespace='',
         output='both',
         emulate_tty=True,
-        parameters=[{'use_depth': True,
+        parameters=[{'use_depth': ParameterValue(LaunchConfiguration('use_depth'), value_type=bool),
                      'detection_conf_thresh': 0.5}],
         remappings=[
             ('image', '/camera/camera/color/image_raw'),
@@ -119,8 +125,8 @@ def generate_launch_description():
 
     # human_ros4hri.rviz instead of the human_description one: that file is written for
     # the single id `default` (frames *_default, Fixed Frame body_default) and shows
-    # nothing with real ids. This one uses the hri_rviz Skeletons3D / TF_HRI displays,
-    # which follow whatever bodies are tracked.
+    # nothing with real ids. This one uses only standard displays (hri_rviz has no Jazzy
+    # binary): the camera image and TF, which shows the frames of every tracked body.
     rviz = Node(
         package='rviz2',
         executable='rviz2',
@@ -193,6 +199,7 @@ def generate_launch_description():
     return LaunchDescription([
         use_rviz,
         use_camera,
+        use_depth,
         use_orion,
         tenant,
         use_llm,

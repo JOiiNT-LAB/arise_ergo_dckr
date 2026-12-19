@@ -162,7 +162,7 @@ Visualization Manager:
                       r_wrist_default:
                         {}
       Update Interval: 0
-      Value: false
+      Value: true
     - Alpha: 1
       Class: rviz_default_plugins/RobotModel
       Collision Enabled: false
@@ -311,32 +311,19 @@ Visualization Manager:
       Update Interval: 0
       Value: false
       Visual Enabled: true
-    - Class: hri_rviz/Humans
+    - Class: rviz_default_plugins/Image
       Enabled: true
       Max Value: 1
       Median window: 5
       Min Value: 0
-      Name: Humans
+      Name: Camera
       Normalize Range: true
-      Show 2D Skeletons: true
-      Show body RoIs: true
-      Show face RoIs: true
-      Show facial expressions: true
-      Show facial landmarks: true
       Topic:
         Depth: 5
         Durability Policy: Volatile
         History Policy: Keep Last
-        Reliability Policy: Reliable
+        Reliability Policy: Best Effort
         Value: /camera/camera/color/image_raw
-      Value: true
-    - Class: hri_rviz/Skeletons3D
-      Enabled: true
-      Name: Skeletons3D
-      Value: true
-    - Class: hri_rviz/TF_HRI
-      Enabled: true
-      Name: TF_HRI
       Value: true
   Enabled: true
   Global Options:
