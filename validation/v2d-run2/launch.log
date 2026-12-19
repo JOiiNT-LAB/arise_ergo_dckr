@@ -1,0 +1,111 @@
+[INFO] [launch]: All log files can be found below /home/ros_user/.ros/log/2026-12-19-20-48-53-674101-leandro-pitturelli-WS-575
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [fake_body_publisher-1]: process started with pid [578]
+[INFO] [body_selector-2]: process started with pid [579]
+[INFO] [ergodata_calculator-3]: process started with pid [580]
+[INFO] [rula_calculator-4]: process started with pid [581]
+[INFO] [reba_calculator-5]: process started with pid [582]
+[INFO] [ergo_alert-6]: process started with pid [583]
+[INFO] [orion_bridge-7]: process started with pid [584]
+[fake_body_publisher-1] [INFO] [1797709734.141540168] [fake_body_publisher]: Publishing a synthetic body skeleton at 30 Hz — 6 postures, 6s each, bodies ['default']
+[orion_bridge-7] [INFO] [1797709734.141997029] [orion_bridge]: Bridge started — mirroring /humans/bodies/<body_id>/ergo_data to http://127.0.0.1:1026, tenant 'arise_ergo'
+[fake_body_publisher-1] [INFO] [1797709734.168207192] [fake_body_publisher]: Posture [default] -> neutral standing
+[body_selector-2] [INFO] [1797709734.811176622] [body_selector]: Following body: default
+[orion_bridge-7] [INFO] [1797709735.836210373] [orion_bridge]: Body tracked: default
+[reba_calculator-5] [INFO] [1797709735.844482935] [reba_calculator]: Body tracked: default
+[ergo_alert-6] [INFO] [1797709735.844485310] [ergo_alert]: Body tracked: default
+[rula_calculator-4] [INFO] [1797709735.846653567] [rula_calculator]: Body tracked: default
+[ergodata_calculator-3] [INFO] [1797709735.848769665] [ergodata_calculator]: Body tracked: default
+[ergo_alert-6] [INFO] [1797709735.936348700] [ergo_alert]: Ergo alert [default] -> RULA score within acceptable limits (RULA=2)
+[orion_bridge-7] [INFO] [1797709735.938803687] [orion_bridge]: Entity urn:ngsi-ld:ErgoData:operator ready (409)
+[fake_body_publisher-1] [INFO] [1797709740.134898790] [fake_body_publisher]: Posture [default] -> arms forward 60deg
+[fake_body_publisher-1] [INFO] [1797709746.134663406] [fake_body_publisher]: Posture [default] -> arms overhead
+[fake_body_publisher-1] [INFO] [1797709752.134260406] [fake_body_publisher]: Posture [default] -> bent 70deg reaching
+[ergo_alert-6] [INFO] [1797709752.236838472] [ergo_alert]: Ergo alert [default] -> RULA score elevated: further investigation recommended (RULA=5)
+[fake_body_publisher-1] [INFO] [1797709758.134610756] [fake_body_publisher]: Posture [default] -> trunk twisted
+[ergo_alert-6] [INFO] [1797709758.237011017] [ergo_alert]: Ergo alert [default] -> RULA score within acceptable limits (RULA=4)
+[fake_body_publisher-1] [INFO] [1797709764.134618090] [fake_body_publisher]: Posture [default] -> walking in place
+[fake_body_publisher-1] [INFO] [1797709770.134780876] [fake_body_publisher]: Posture [default] -> neutral standing
+[fake_body_publisher-1] [INFO] [1797709776.134870565] [fake_body_publisher]: Posture [default] -> arms forward 60deg
+[fake_body_publisher-1] [INFO] [1797709782.135028382] [fake_body_publisher]: Posture [default] -> arms overhead
+[fake_body_publisher-1] [INFO] [1797709788.134185974] [fake_body_publisher]: Posture [default] -> bent 70deg reaching
+[ergo_alert-6] [INFO] [1797709788.237387665] [ergo_alert]: Ergo alert [default] -> RULA score elevated: further investigation recommended (RULA=5)
+[fake_body_publisher-1] [INFO] [1797709794.134973829] [fake_body_publisher]: Posture [default] -> trunk twisted
+[ergo_alert-6] [INFO] [1797709794.236578109] [ergo_alert]: Ergo alert [default] -> RULA score within acceptable limits (RULA=4)
+[fake_body_publisher-1] [INFO] [1797709800.134593441] [fake_body_publisher]: Posture [default] -> walking in place
+[fake_body_publisher-1] [INFO] [1797709806.135099535] [fake_body_publisher]: Posture [default] -> neutral standing
+[fake_body_publisher-1] [INFO] [1797709812.134207704] [fake_body_publisher]: Posture [default] -> arms forward 60deg
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT) again, ignoring...
+[INFO] [orion_bridge-7]: sending signal 'SIGINT' to process[orion_bridge-7]
+[INFO] [ergo_alert-6]: sending signal 'SIGINT' to process[ergo_alert-6]
+[INFO] [reba_calculator-5]: sending signal 'SIGINT' to process[reba_calculator-5]
+[INFO] [rula_calculator-4]: sending signal 'SIGINT' to process[rula_calculator-4]
+[INFO] [ergodata_calculator-3]: sending signal 'SIGINT' to process[ergodata_calculator-3]
+[INFO] [body_selector-2]: sending signal 'SIGINT' to process[body_selector-2]
+[INFO] [fake_body_publisher-1]: sending signal 'SIGINT' to process[fake_body_publisher-1]
+[orion_bridge-7] Traceback (most recent call last):
+[orion_bridge-7]   File "/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/orion_bridge", line 33, in <module>
+[orion_bridge-7]     sys.exit(load_entry_point('arise-ergo-core', 'console_scripts', 'orion_bridge')())
+[orion_bridge-7]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[orion_bridge-7]   File "/home/ros_user/catkin_ws/build/arise_ergo_core/arise_ergo_core/orion_bridge.py", line 186, in main
+[orion_bridge-7]     node.destroy_node()
+[orion_bridge-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1962, in destroy_node
+[orion_bridge-7]     self.destroy_service(self._services[0])
+[orion_bridge-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1886, in destroy_service
+[orion_bridge-7]     service.destroy()
+[orion_bridge-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/service.py", line 123, in destroy
+[orion_bridge-7]     self.__service.destroy_when_not_in_use()
+[orion_bridge-7] KeyboardInterrupt
+[reba_calculator-5] Traceback (most recent call last):
+[reba_calculator-5]   File "/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/reba_calculator", line 33, in <module>
+[ergo_alert-6] Traceback (most recent call last):
+[ergo_alert-6]   File "/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/ergo_alert", line 33, in <module>
+[ergo_alert-6]     sys.exit(load_entry_point('arise-ergo-core', 'console_scripts', 'ergo_alert')())
+[ergo_alert-6]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[ergo_alert-6]   File "/home/ros_user/catkin_ws/build/arise_ergo_core/arise_ergo_core/ergo_alert_node.py", line 72, in main
+[ergo_alert-6]     node.destroy_node()
+[ergo_alert-6]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1968, in destroy_node
+[reba_calculator-5]     sys.exit(load_entry_point('arise-ergo-core', 'console_scripts', 'reba_calculator')())
+[reba_calculator-5]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[reba_calculator-5]   File "/home/ros_user/catkin_ws/build/arise_ergo_core/arise_ergo_core/reba_calculator_node.py", line 49, in main
+[reba_calculator-5]     node.destroy_node()
+[reba_calculator-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1968, in destroy_node
+[body_selector-2] Traceback (most recent call last):
+[body_selector-2]   File "/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/body_selector", line 33, in <module>
+[body_selector-2]     sys.exit(load_entry_point('arise-ergo-core', 'console_scripts', 'body_selector')())
+[body_selector-2]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[body_selector-2]   File "/home/ros_user/catkin_ws/build/arise_ergo_core/arise_ergo_core/body_selector_node.py", line 70, in main
+[body_selector-2]     node.destroy_node()
+[body_selector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1968, in destroy_node
+[ergodata_calculator-3] Traceback (most recent call last):
+[ergodata_calculator-3]   File "/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/ergodata_calculator", line 33, in <module>
+[ergodata_calculator-3]     sys.exit(load_entry_point('arise-ergo-core', 'console_scripts', 'ergodata_calculator')())
+[ergodata_calculator-3]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[ergodata_calculator-3]   File "/home/ros_user/catkin_ws/build/arise_ergo_core/arise_ergo_core/ergodata_calculator_node.py", line 508, in main
+[reba_calculator-5]     self.__node.destroy_when_not_in_use()
+[reba_calculator-5] KeyboardInterrupt
+[ergo_alert-6]     self.__node.destroy_when_not_in_use()
+[ergo_alert-6] KeyboardInterrupt
+[rula_calculator-4] Traceback (most recent call last):
+[rula_calculator-4]   File "/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/rula_calculator", line 33, in <module>
+[rula_calculator-4]     sys.exit(load_entry_point('arise-ergo-core', 'console_scripts', 'rula_calculator')())
+[rula_calculator-4]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rula_calculator-4]   File "/home/ros_user/catkin_ws/build/arise_ergo_core/arise_ergo_core/rula_calculator_node.py", line 52, in main
+[ergodata_calculator-3]     ergo_data_calculator.destroy_node()
+[ergodata_calculator-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1968, in destroy_node
+[body_selector-2]     self.__node.destroy_when_not_in_use()
+[body_selector-2] KeyboardInterrupt
+[rula_calculator-4]     node.destroy_node()
+[rula_calculator-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1968, in destroy_node
+[ergodata_calculator-3]     self.__node.destroy_when_not_in_use()
+[ergodata_calculator-3] KeyboardInterrupt
+[rula_calculator-4]     self.__node.destroy_when_not_in_use()
+[rula_calculator-4] KeyboardInterrupt
+[ERROR] [fake_body_publisher-1]: process has died [pid 578, exit code -2, cmd 'python3 /home/ros_user/catkin_ws/launch/fake_body_publisher.py --ros-args -p body_ids:=['default']'].
+[ERROR] [reba_calculator-5]: process has died [pid 582, exit code -2, cmd '/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/reba_calculator --ros-args -r __node:=reba_calculator --params-file /tmp/launch_params_ttjyptzj'].
+[ERROR] [rula_calculator-4]: process has died [pid 581, exit code -2, cmd '/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/rula_calculator --ros-args -r __node:=rula_calculator --params-file /tmp/launch_params_ceyhpt04'].
+[ERROR] [ergo_alert-6]: process has died [pid 583, exit code -2, cmd '/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/ergo_alert --ros-args -r __node:=ergo_alert --params-file /tmp/launch_params_y8qlebp2'].
+[ERROR] [body_selector-2]: process has died [pid 579, exit code -2, cmd '/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/body_selector --ros-args -r __node:=body_selector'].
+[ERROR] [ergodata_calculator-3]: process has died [pid 580, exit code -2, cmd '/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/ergodata_calculator --ros-args -r __node:=ergodata_calculator --params-file /tmp/launch_params_xkacdeo3'].
+[ERROR] [orion_bridge-7]: process has died [pid 584, exit code -2, cmd '/home/ros_user/catkin_ws/install/arise_ergo_core/lib/arise_ergo_core/orion_bridge --ros-args -r __node:=orion_bridge --params-file /tmp/launch_params_lohy6qd4 --params-file /tmp/launch_params_l2dcla06'].

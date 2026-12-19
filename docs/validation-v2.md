@@ -157,14 +157,23 @@ The DDS module maps **one topic name to one entity**, with the whole message as 
 
 So `orion_bridge` stays the default. Making it optional (`use_dds_enabler`) needs either a fixed
 topic carrying the merged, selected-body record (e.g. a `/humans/bodies/selected/ergo_record`
-published by the pipeline), or a QuantumLeap/Grafana side that reads the nested attribute. Not
-done: to be decided.
+published by the pipeline), or a QuantumLeap/Grafana side that reads the nested attribute.
+Postponed on 2026-12-19, but required: v2 exists to move to Jazzy *and* to the DDS Enabler, in line
+with ARISE v2 (PIANO-v2.md, step 5bis).
 
 ### Transition samples
 
-`ergodata_calculator` looks up each of the 15 body frames at "latest" (`Time()`), one by one. When
-the fake body switches posture between two lookups, the sample mixes two postures (e.g. arm 99°
+`ergodata_calculator` used to look up each of the 15 body frames at "latest" (`Time()`), one by one.
+When the fake body switched posture between two lookups, the sample mixed two postures (e.g. arm 99°
 with a 47° twist, RULA 6). v1 on Humble produced none in 4 bodies × 80 s; v2 on Jazzy produced 0-5
-per run, and when one falls on the switch to "bent 70deg reaching" the WARNING is raised with
-RULA 6 instead of 5. The scores of every posture are unchanged. Possible fix: look all frames up at
-one common time (the latest of the body root). Not applied: it changes v1 behaviour.
+per run, and when one fell on the switch to "bent 70deg reaching" the WARNING was raised with
+RULA 6 instead of 5. The scores of every posture were unchanged.
+
+**Fixed on 2026-12-19** (decision: the reference is no longer v1 to the letter): the links are read
+at "latest", and if their stamps differ they are all read again at the oldest of them, so one sample
+is one instant; `p_head` is read at the same instant. 161 tests. Fake-body runs `v2d-run1..3`
+(single body): **MATCH** with `v1-run1` in all three, **0 samples** below the 2% share in the
+`joined` tuples, alerts `OK 2, WARNING 5, OK 4, WARNING 5, OK 4` in all three (the leading OK is
+the one published when a body appears, ignored by the comparison); every Grafana panel has data.
+
+From now on the criterion for v2 is: same scores per posture as v1 and no transition samples.

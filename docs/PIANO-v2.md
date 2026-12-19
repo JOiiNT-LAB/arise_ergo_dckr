@@ -55,16 +55,15 @@ Dettagli e numeri: [validation-v2.md](validation-v2.md).
 
 ## Prossimi passi
 
-1. **Decisioni da prendere con l'utente** (all'inizio della sessione):
-   - LLM: proposta = Ollama dell'host (systemd, porta 11434) con `gemma4:12b` (provato: buone
-     risposte it/en in 3–7 s); togliere il servizio `ollama` dal compose, default di
-     `ergo_advisor` `model` da `qwen2.5:7b-instruct` a `gemma4:12b`.
-   - Lettura tf in `ergodata_calculator`: oggi i 15 frame sono letti uno per uno a "latest" e a un
-     cambio di postura il campione può mescolarne due (su Jazzy 0–5 campioni per corsa, a volte un
-     WARNING con RULA 6 invece di 5). Proposta: leggere tutti i frame allo stesso istante.
-   - DDS Enabler come alternativa a `orion_bridge`: serve un topic fisso col record già unito della
-     persona seguita (es. `/humans/bodies/selected/ergo_record`) e un argomento `use_dds_enabler`.
-     Farlo ora o rimandare.
+1. **Decisioni prese il 2026-12-19**:
+   - LLM: Ollama dell'host (systemd, porta 11434) con `gemma4:12b`; servizio `ollama` tolto dal
+     compose (fatto: core `2b8e267`, integratore `63bb376`).
+   - Lettura tf in `ergodata_calculator`: tutti i frame allo stesso istante, fatto e verificato
+     (`v2d-run1..3`: MATCH, nessun campione di transizione; vedi
+     `validation-v2.md`, *Transition samples*).
+   - DDS Enabler: **rimandato, ma è un obiettivo della v2**, non un'alternativa facoltativa. La v2
+     esiste per passare a Jazzy *e* al DDS Enabler, allineandosi ad ARISE v2. Va fatto prima della
+     pubblicazione definitiva (`v2.0.0`), vedi punto 5bis.
 2. **Applicare le decisioni** del punto 1, ciascuna con commit suo, e rifare il confronto:
    ```bash
    cd ~/Projects/arise_fiware && docker compose up -d          # solo se la v1 è spenta
@@ -92,5 +91,9 @@ Dettagli e numeri: [validation-v2.md](validation-v2.md).
 5. **Prima di usare la v2 al lavoro**: prova con la RealSense (`use_depth:=true`), riferimento di
    postura (`launch/posture_reference.json`), punteggi su una persona vera. Poi si può passare il
    lavoro quotidiano da `arise_ergo_dckr` a questa cartella.
+5bis. **DDS Enabler al posto di `orion_bridge`** (obbligatorio per la v2): un topic fisso con il
+   record già unito della persona seguita (es. `/humans/bodies/selected/ergo_record`), l'argomento
+   `use_dds_enabler`, la config DDS di Orion-LD in `arise_fiware` e il lato Grafana/CrateDB per
+   l'attributo annidato (o un record piatto). Poi confronto con `orion_bridge` sulla stessa corsa.
 6. Per ARISE v2 (`~/Projects/ros2_arise_v2`): spostarlo su `arise_fiware` con un suo tenant e un suo
    `register.py` (README di `arise_fiware`, sezione *Adding a project*). È lavoro di quel repo.
