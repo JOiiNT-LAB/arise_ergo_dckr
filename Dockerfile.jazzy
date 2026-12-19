@@ -66,8 +66,11 @@ RUN python3 -c 'import numpy, google.protobuf as p; print(f"numpy=={numpy.__vers
 # environment only (docker-compose.yml): it is not written into any bashrc.
 ENV HOME=/home/ros_user
 ENV ROS_WS=/home/ros_user/catkin_ws
+# Vulcanexus' setup.bash (not /opt/ros/jazzy's): it puts Vulcanexus' libraries first, and only
+# with them does Orion-LD's DDS Enabler get the message types of our topics (docs/validation-v2.md,
+# phase 3). The image entrypoint sources it, `docker exec` does not: hence the bashrc.
 RUN mkdir -p $ROS_WS/src && \
-    echo "source /opt/ros/jazzy/setup.bash" >> /root/.bashrc && \
+    echo "source /opt/vulcanexus/jazzy/setup.bash" >> /root/.bashrc && \
     echo "[ -f $ROS_WS/install/setup.bash ] && source $ROS_WS/install/setup.bash" >> /root/.bashrc && \
     cp /root/.bashrc $HOME/.bashrc
 

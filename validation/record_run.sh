@@ -18,7 +18,9 @@ here=$(dirname "$(readlink -f "$0")")
 
 docker cp "$here/summarize_bag.py" "$container:/tmp/summarize_bag.py"
 docker exec "$container" rm -rf /tmp/run_bag
-env_setup="source /opt/ros/$distro/setup.bash && source \$ROS_WS/install/setup.bash && export ROS_DOMAIN_ID=$domain"
+# Vulcanexus' overlay when the image has it (v2 Jazzy), else plain ROS (v1 Humble ran that way).
+ros_setup="if [ -f /opt/vulcanexus/$distro/setup.bash ] && [ $distro = jazzy ]; then source /opt/vulcanexus/$distro/setup.bash; else source /opt/ros/$distro/setup.bash; fi"
+env_setup="$ros_setup && source \$ROS_WS/install/setup.bash && export ROS_DOMAIN_ID=$domain"
 
 docker exec -d "$container" bash -c "$env_setup && cd /tmp && \
   timeout -s INT $((duration + 2)) ros2 bag record -s sqlite3 -o /tmp/run_bag \

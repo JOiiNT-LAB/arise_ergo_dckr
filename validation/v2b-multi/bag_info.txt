@@ -3,18 +3,18 @@ Files:             run_bag_0.db3
 Bag size:          1.0 MiB
 Storage id:        sqlite3
 ROS Distro:        jazzy
-Duration:          79.566760662s
-Start:             Dec 19 2026 20:04:22.970929994 (1797707062.970929994)
-End:               Dec 19 2026 20:05:42.537690656 (1797707142.537690656)
-Messages:          7108
+Duration:          79.233587843s
+Start:             Dec 19 2026 20:28:08.696230018 (1797708488.696230018)
+End:               Dec 19 2026 20:29:27.929817861 (1797708567.929817861)
+Messages:          7085
 Topic information: Topic: /humans/bodies/a/ergo_alert | Type: arise_ergo_msgs/msg/ErgoAlert | Count: 5 | Serialization Format: cdr
-                   Topic: /humans/bodies/a/ergo_data | Type: arise_ergo_msgs/msg/ErgoData | Count: 785 | Serialization Format: cdr
-                   Topic: /humans/bodies/a/reba_score | Type: arise_ergo_msgs/msg/RebaScore | Count: 785 | Serialization Format: cdr
-                   Topic: /humans/bodies/a/rula_score | Type: arise_ergo_msgs/msg/RULAScore | Count: 785 | Serialization Format: cdr
+                   Topic: /humans/bodies/a/ergo_data | Type: arise_ergo_msgs/msg/ErgoData | Count: 783 | Serialization Format: cdr
+                   Topic: /humans/bodies/a/reba_score | Type: arise_ergo_msgs/msg/RebaScore | Count: 783 | Serialization Format: cdr
+                   Topic: /humans/bodies/a/rula_score | Type: arise_ergo_msgs/msg/RULAScore | Count: 783 | Serialization Format: cdr
                    Topic: /humans/bodies/b/ergo_alert | Type: arise_ergo_msgs/msg/ErgoAlert | Count: 5 | Serialization Format: cdr
-                   Topic: /humans/bodies/b/ergo_data | Type: arise_ergo_msgs/msg/ErgoData | Count: 785 | Serialization Format: cdr
-                   Topic: /humans/bodies/b/reba_score | Type: arise_ergo_msgs/msg/RebaScore | Count: 785 | Serialization Format: cdr
-                   Topic: /humans/bodies/b/rula_score | Type: arise_ergo_msgs/msg/RULAScore | Count: 785 | Serialization Format: cdr
-                   Topic: /humans/bodies/tracked | Type: hri_msgs/msg/IdsList | Count: 2388 | Serialization Format: cdr
+                   Topic: /humans/bodies/b/ergo_data | Type: arise_ergo_msgs/msg/ErgoData | Count: 782 | Serialization Format: cdr
+                   Topic: /humans/bodies/b/reba_score | Type: arise_ergo_msgs/msg/RebaScore | Count: 783 | Serialization Format: cdr
+                   Topic: /humans/bodies/b/rula_score | Type: arise_ergo_msgs/msg/RULAScore | Count: 783 | Serialization Format: cdr
+                   Topic: /humans/bodies/tracked | Type: hri_msgs/msg/IdsList | Count: 2378 | Serialization Format: cdr
 Service:           0
 Service information: 

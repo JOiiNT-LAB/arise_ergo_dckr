@@ -113,29 +113,58 @@ RealSense run with `use_depth:=true`, the posture reference, and the scores on a
 
 ## Phase 3: Orion-LD's DDS Enabler instead of `orion_bridge`
 
-Tried on 2026-12-19: **the data does not reach Orion through DDS; `orion_bridge` stays.**
+Tried on 2026-12-19. **The DDS Enabler works on Jazzy, provided the nodes run with Vulcanexus'
+environment** (`/opt/vulcanexus/jazzy/setup.bash`); with `/opt/ros/jazzy/setup.bash` alone it
+never gets the message types. On v1 (Humble) it fails either way.
 
 Setup: Orion-LD started with `-wip dds -configFile` (the DDS config of
-[fiware/orionld/config-dds.json](../fiware/orionld/config-dds.json) on domain 77, topic
-`rt/humans/bodies/default/ergo_data` mapped to a test entity type), in place of `fiware_orion`;
-the Jazzy pipeline on the fake body with `use_orion:=false`, so only DDS could write.
+[fiware/orionld/config-dds.json](../fiware/orionld/config-dds.json) on domain 77, one topic mapped to
+a test entity type), in place of `fiware_orion`; the publishers on domain 77; `use_orion:=false` in
+the pipeline, so only DDS could write.
 
-| Orion-LD | Fast DDS / DDS Enabler inside | Result |
-|---|---|---|
-| `1.13.0-PRE-1858` (v1's) | 3.3 / 1.2.0 | topics discovered, entity created with `ddsTypeName` `arise_ergo_msgs::msg::dds_::ErgoData_`, value `"uninitialized"` |
-| `1.14.0` (latest release) | 3.6 / 1.2.2 | topics discovered, no entity |
+| Publisher | Environment | Orion-LD | Result |
+|---|---|---|---|
+| v2 pipeline, fake body (`ergo_data`) | `/opt/ros/jazzy` | 1.13.0-PRE-1858 (Fast DDS 3.3, Enabler 1.2.0) | value `"uninitialized"`, log `Schema for type arise_ergo_msgs::msg::dds_::ErgoData_ not available` |
+| same | `/opt/ros/jazzy` | 1.14.0 (Fast DDS 3.6, Enabler 1.2.2) | no entity, same log |
+| same | **`/opt/vulcanexus/jazzy`** | 1.14.0 | **entity with every field of `ErgoData`** (header included) |
+| `ros2 topic pub` of `String`, `Point`, `Header`, `ErgoData` (fresh container) | image entrypoint = Vulcanexus | 1.14.0 | all four arrive |
+| `ros2 topic pub` of `Point` in the v2 container | `/opt/ros/jazzy` | 1.14.0 | `"uninitialized"` (with or without a reader, in either order) |
+| ROS 2 Kilted `ros2 topic pub` of `String` | Kilted (Fast DDS 3.2) | 1.14.0 | arrives |
+| v1 pipeline (Humble) | `/opt/ros/humble` or `/opt/vulcanexus/humble` | 1.13.0-PRE-1858 | no entity |
 
-Both log `Schema for type arise_ergo_msgs::msg::dds_::ErgoData_ not available` for every sample
-(and the same for `rmw_dds_common` types). The DDS Enabler builds the JSON from the remote type
-description, which a Fast DDS 3 participant gets through XTypes 1.3 type lookup; the publishers
-here are ROS 2 Jazzy nodes, whose RMW (`rmw_fastrtps_cpp` 8.4.4) runs on **Fast DDS 2.14** and
-does not provide it. A newer Orion-LD changes the receiving side only, so it cannot help.
-Vulcanexus Jazzy also ships Fast DDS 3.6.2, but the Jazzy RMW is not built on it. The likely way
-through is a ROS 2 distribution whose RMW uses Fast DDS 3 (Kilted and later); not tried.
+Why: the Vulcanexus base image sources `/opt/vulcanexus/jazzy/setup.bash` in its entrypoint,
+which puts Vulcanexus' libraries first on `LD_LIBRARY_PATH`. `docker exec` does not run the
+entrypoint, and the first Dockerfile.jazzy (like v1's Dockerfile) wrote only
+`source /opt/ros/jazzy/setup.bash` in the bashrc. The RMW links Fast DDS 2.14 in both cases; what
+changes is the rest of Vulcanexus' overlay (e.g. its `libfastcdr`), and with it whether the
+publishers answer the Enabler's XTypes type lookup. Dockerfile.jazzy, `start.sh` and
+`validation/record_run.sh` now source the Vulcanexus overlay.
 
-Even with the types resolved, the DDS module maps a fixed topic name to a fixed entity: it cannot
-follow the random body ids of `hri_body_detect` (`/humans/bodies/<id>/ergo_data`) into the single
-`operator` entity, nor merge the RULA/REBA scores and the alert state into each sample, as
-`orion_bridge` does. So `orion_bridge` would stay for the production entity in any case.
+With the overlay the pipeline still matches v1: 161 tests; fake-body runs MATCH in 2 of 3 single-body
+runs (`v2c-run2`, `v2c-run3`). The others differ in one alert (WARNING raised with RULA 6 instead of 5),
+see *Transition samples* below.
 
-`fiware/orionld/config-dds.json` is kept as the starting point for a later attempt.
+### What the DDS Enabler gives, compared with `orion_bridge`
+
+The DDS module maps **one topic name to one entity**, with the whole message as one attribute
+(`ergoData: {left_arm_angle: …, header: {…}}`). `orion_bridge` writes the production entity:
+
+- `urn:ngsi-ld:ErgoData:operator` whatever random id `hri_body_detect` gives the person (the topic is
+  `/humans/bodies/<random id>/ergo_data`, which a fixed topic mapping cannot follow);
+- flat attributes (one CrateDB column per angle, as the dashboard reads them), plus the latest
+  RULA/REBA partial scores and the alert state merged into every sample;
+- in the tenant `arise_ergo`.
+
+So `orion_bridge` stays the default. Making it optional (`use_dds_enabler`) needs either a fixed
+topic carrying the merged, selected-body record (e.g. a `/humans/bodies/selected/ergo_record`
+published by the pipeline), or a QuantumLeap/Grafana side that reads the nested attribute. Not
+done: to be decided.
+
+### Transition samples
+
+`ergodata_calculator` looks up each of the 15 body frames at "latest" (`Time()`), one by one. When
+the fake body switches posture between two lookups, the sample mixes two postures (e.g. arm 99°
+with a 47° twist, RULA 6). v1 on Humble produced none in 4 bodies × 80 s; v2 on Jazzy produced 0-5
+per run, and when one falls on the switch to "bent 70deg reaching" the WARNING is raised with
+RULA 6 instead of 5. The scores of every posture are unchanged. Possible fix: look all frames up at
+one common time (the latest of the body root). Not applied: it changes v1 behaviour.
