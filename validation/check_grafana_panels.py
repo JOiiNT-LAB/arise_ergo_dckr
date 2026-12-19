@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Run every panel query of a Grafana dashboard against the CrateDB datasource.
 
-    python3 check_grafana_panels.py <dashboard_uid> <entity_id>
+    python3 check_grafana_panels.py <dashboard_uid> <entity_id> [<source>]
 
-$body is replaced with <entity_id>. Prints the rows each panel gets back.
+$body is replaced with <entity_id>, $source with <source> (default etergodata, the
+table of orion_bridge; ergorecord_flat for the DDS Enabler). Prints the rows each panel
+gets back.
 """
 import json, sys, urllib.request, base64
 BASE = 'http://localhost:3000'
@@ -14,6 +16,7 @@ def call(path, body=None):
     return json.load(urllib.request.urlopen(req))
 dash = call('/api/dashboards/uid/' + sys.argv[1])['dashboard']
 entity = sys.argv[2]
+source = sys.argv[3] if len(sys.argv) > 3 else 'etergodata'
 ok = True
 for p in dash['panels']:
     qs = []
@@ -21,6 +24,7 @@ for p in dash['panels']:
         sql = t.get('rawSql', '')
         for k in ('${body}', '$body', "'${body:sqlstring}'"):
             sql = sql.replace(k, entity)
+        sql = sql.replace('${source}', source).replace('$source', source)
         qs.append({'refId': t.get('refId', 'A'), 'datasource': {'uid': 'cratedb'}, 'rawSql': sql,
                    'format': t.get('format', 'table')})
     if not qs:

@@ -275,8 +275,10 @@ colcon build --symlink-install --packages-select arise_ergo_msgs arise_ergo_core
 
 The stack is the shared [`arise_fiware`](https://github.com/JOiiNT-LAB/arise_fiware) repository (one Orion-LD, QuantumLeap, CrateDB and Grafana for all ARISE projects, each in its own NGSI-LD tenant); its README lists the services and ports. Nothing of this project is built into it: [`fiware/register.py`](fiware/register.py), run by `start.sh`, sends this project's data over HTTP at every start (idempotent):
 
+- the CrateDB tables `mtarise_ergo.etergodata` and `mtarise_ergo.etergorecord`, typed from the message files ([fiware/crate_tables.py](fiware/crate_tables.py)): left to QuantumLeap, the angles would become integer columns and lose their decimals; and the view `ergorecord_flat`;
 - the subscription [fiware/subscriptions/ergodata.json](fiware/subscriptions/ergodata.json), created in the tenant `arise_ergo`: Orion-LD notifies QuantumLeap of every `ErgoData` update, and QuantumLeap writes it to CrateDB. If Orion paused it (three failed notifications, e.g. while QuantumLeap was down), it is resumed; `arise_fiware` also resumes paused subscriptions whenever QuantumLeap starts;
-- the dashboard [fiware/dashboards/AriseDashboard.json](fiware/dashboards/AriseDashboard.json), in the Grafana folder *ARISE Ergo*.
+- the subscription [fiware/subscriptions/dds/ergorecord.json](fiware/subscriptions/dds/ergorecord.json), in the default tenant (see *DDS Enabler* below);
+- the dashboard [fiware/dashboards/AriseDashboard.json](fiware/dashboards/AriseDashboard.json), in the Grafana folder *ARISE Ergo*; its *Source* selector picks `orion_bridge` or the DDS Enabler.
 
 ```bash
 python3 fiware/register.py            # by hand; --tenant '' for Orion's default tenant
@@ -285,7 +287,19 @@ curl -s -H 'NGSILD-Tenant: arise_ergo' http://localhost:1026/ngsi-ld/v1/subscrip
 
 The tenant appears in three places that must agree: `orion_bridge`'s `tenant` launch argument, `receiverInfo` (`fiware-service`) in the subscription, and the schema `mtarise_ergo` in the dashboard queries.
 
-[fiware/orionld/config-dds.json](fiware/orionld/config-dds.json) is the configuration of Orion-LD's DDS module, not in use: on Jazzy the DDS Enabler receives the topics (with Vulcanexus' environment), but maps one fixed topic to one entity, so `orion_bridge` still writes the dashboard's entity (see [docs/validation-v2.md](docs/validation-v2.md#phase-3-orion-lds-dds-enabler-instead-of-orion_bridge)).
+### DDS Enabler (`use_dds_enabler:=true`)
+
+The second way into FIWARE, the one ARISE v2 uses too: no HTTP from this project, Orion-LD's DDS Enabler reads a topic.
+
+- `record_publisher` publishes, at every `ergo_data` sample of the person followed, one `arise_ergo_msgs/ErgoRecord` (angles, RULA, REBA, alert) on `/arise_ergo/operator/ergo_record`, **on the FIWARE DDS domain 50** (a second ROS context; the pipeline stays on its domain). Needs `single_body:=true`.
+- `arise_fiware`'s Orion-LD maps that topic to the entity `urn:ngsi-ld:ErgoRecord:arise_ergo_operator` (attribute `ergoRecord`, the whole message) in the **default tenant**: the DDS Enabler has no tenant. The subscription there sends it to QuantumLeap with `fiware-service: arise_ergo`, so the rows land in `mtarise_ergo.etergorecord`; the view `ergorecord_flat` gives them `etergodata`'s column names for the dashboard.
+- `orion_bridge` (`use_orion`, default on) and the DDS Enabler can run together: on the fake body they give the same rows.
+
+```bash
+ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py use_dds_enabler:=true
+```
+
+Not through a DDS Router, which keeps the type information from the Enabler; details in [docs/validation-v2.md](docs/validation-v2.md#dds-enabler-in-the-pipeline-2026-12-19). [fiware/orionld/config-dds.json](fiware/orionld/config-dds.json) is the configuration used for the first tests (phase 3); the one in use is `arise_fiware`'s `dds/config-dds.json`.
 
 ---
 

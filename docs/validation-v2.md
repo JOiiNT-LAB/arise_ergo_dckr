@@ -158,8 +158,7 @@ The DDS module maps **one topic name to one entity**, with the whole message as 
 So `orion_bridge` stays the default. Making it optional (`use_dds_enabler`) needs either a fixed
 topic carrying the merged, selected-body record (e.g. a `/humans/bodies/selected/ergo_record`
 published by the pipeline), or a QuantumLeap/Grafana side that reads the nested attribute.
-Postponed on 2026-12-19, but required: v2 exists to move to Jazzy *and* to the DDS Enabler, in line
-with ARISE v2 (PIANO-v2.md, step 5bis).
+Done on 2026-12-19, next to `orion_bridge`: see *DDS Enabler in the pipeline* below.
 
 ### DDS Enabler: what a full replacement of `orion_bridge` needs (2026-12-19)
 
@@ -184,6 +183,41 @@ Probes with Orion-LD 1.14.0 (`-wip dds`) in place of `fiware_orion`, domain 77, 
   30: one shared Orion-LD can listen to only one of them.
 - `ros2 topic pub` of `arise_ergo_msgs/RULAScore` from the v2 container did not reach Orion-LD
   (`"uninitialized"`), while the pipeline's own publishers of the same type did. Not investigated.
+
+### DDS Enabler in the pipeline (2026-12-19)
+
+Decision: the DDS Enabler is a v2 goal (alignment with ARISE v2), next to `orion_bridge`.
+
+**DDS Router: does not work.** DDS Router 3.5.1 (Vulcanexus) copying the topics from domain 77 to
+78 where Orion-LD listened: the samples cross (`ros2 topic echo` on 78), but the DDS Enabler only
+fills an attribute if it already knows the type from a publisher on its own domain. `ErgoData`
+and `RULAScore` arrived in the first test, `ErgoAlert` and `ErgoRecord` stayed `"uninitialized"`
+for 80 s; after one direct publication on Orion's domain, the same topic through the router
+worked. Orion-LD keeps the types in memory only; its `dds.ngsild.typesDirectory` reads
+`<type>.bin` files as opaque bytes, with no documented format or tool. Nothing in the DDS Router
+or DDS Enabler docs about type propagation.
+
+**What is used**: `record_publisher` (arise_ergo_core) publishes one `ErgoRecord` per `ergo_data`
+sample on `/arise_ergo/operator/ergo_record` straight on the FIWARE domain 50, from a second ROS
+context; `arise_fiware` runs Orion-LD 1.14.0 with `-wip dds` on domain 50, mapping that topic to
+`urn:ngsi-ld:ErgoRecord:arise_ergo_operator` in the default tenant; `fiware/register.py` creates
+the table `mtarise_ergo.etergorecord` (typed), the view `ergorecord_flat`, and the subscription
+in the default tenant with `fiware-service: arise_ergo`. One message per sample also avoids the
+loss of the first samples of a rare topic (an alert fires once per posture change).
+
+Fake body, 80 s, `single_body:=true use_dds_enabler:=true` (orion_bridge on as well), Orion-LD
+restarted first so it knew no type: 781 rows from the DDS Enabler, 780 from `orion_bridge`; the
+(RULA, REBA, alert, trunk, left arm) tuples with more than 15 samples are the same six, with the
+same counts, in both; `left_shoulder_angle` 63.434948823 (decimals kept); every Grafana panel has
+data with *Source* = DDS Enabler (`check_grafana_panels.py … ergorecord_flat`).
+
+**Decimals lost in CrateDB, also with `orion_bridge`.** QuantumLeap types a column from its first
+value; Orion-LD writes `0.0` as `0`, so `orion_bridge`'s angles (`0.0` at entity creation) became
+`BIGINT`: Orion had `left_shoulder_angle` 63.434948823, CrateDB 63. v1 most likely has the same
+(same mechanism; its stack was not started to check). Fix: `register.py` creates the tables
+first, with QuantumLeap's metadata row (checked: 0.35 stays 0.35, new attributes still get a
+column). An existing table is not changed: `register.py` reports it; the current
+`mtarise_ergo.etergodata` (fake-body data only) must be dropped by hand to get decimal columns.
 
 ### Transition samples
 

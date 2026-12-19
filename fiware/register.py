@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """Register ARISE Ergo's subscriptions and dashboards in the shared arise_fiware stack.
 
-    python3 fiware/register.py [--tenant T] [--orion URL] [--grafana URL]
+    python3 fiware/register.py [--tenant T] [--orion URL] [--crate URL] [--grafana URL]
 
 The subscription files carry the tenant in receiverInfo (fiware-service) and the
 dashboards read the CrateDB schema mt<tenant>: change them together with --tenant.
 
 Idempotent, run at every start:
-  * each fiware/subscriptions/*.json is created in Orion-LD; if it already exists and
-    Orion paused it (3 failed notifications, e.g. while QuantumLeap was down) it is
-    resumed;
+  * the CrateDB tables of the tenant are created, typed from the message files, before
+    QuantumLeap would create them with integer angles (see crate_tables.py); an existing
+    table with integer angles is reported;
+  * each fiware/subscriptions/*.json is created in Orion-LD in the tenant, each
+    fiware/subscriptions/dds/*.json in the default tenant (the DDS Enabler has no tenant:
+    its entities are there, and QuantumLeap still gets fiware-service from receiverInfo);
+    if a subscription already exists and Orion paused it (3 failed notifications, e.g.
+    while QuantumLeap was down) it is resumed;
   * each fiware/dashboards/*.json is written to Grafana (folder "ARISE Ergo"),
     overwriting the previous copy.
 Grafana credentials: GRAFANA_AUTH=user:password (default admin:admin).
@@ -25,6 +30,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+import crate_tables
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONTEXT = ["https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld"]
@@ -57,12 +64,61 @@ def wait(name, url, seconds):
     return False
 
 
+def sql(crate, stmt, args=None):
+    status, answer = http("POST", f"{crate}/_sql", {"stmt": stmt, "args": args or []},
+                          {"Content-Type": "application/json"})
+    if status != 200:
+        raise RuntimeError(f"CrateDB: HTTP {status} {answer} for {stmt[:80]}")
+    return answer["rows"]
+
+
+def register_tables(crate, tenant):
+    try:
+        sql(crate, 'CREATE TABLE IF NOT EXISTS "doc"."md_ets_metadata" '
+                   '("table_name" TEXT PRIMARY KEY, "entity_attrs" OBJECT(DYNAMIC))')
+        for table, (columns, attrs) in crate_tables.tables(tenant).items():
+            schema_name, name = (part.strip('"') for part in table.split("."))
+            types = dict(sql(crate, "SELECT column_name, data_type FROM "
+                                    "information_schema.columns WHERE table_schema = ? "
+                                    "AND table_name = ?", [schema_name, name]))
+            if not types:
+                sql(crate, crate_tables.create_table(table, columns))
+                # A row left by a dropped table would hide our columns from QuantumLeap.
+                sql(crate, 'DELETE FROM "doc"."md_ets_metadata" WHERE table_name = ?',
+                    [table])
+                sql(crate, 'INSERT INTO "doc"."md_ets_metadata" (table_name, entity_attrs) '
+                           'VALUES (?, ?)', [table, attrs])
+                sql(crate, 'REFRESH TABLE "doc"."md_ets_metadata"')
+                print(f"table {table}: created")
+            else:
+                wrong = [c for c, t, n, _ in crate_tables.flat_columns()
+                         if n == "Number" and types.get(c, "double precision") != "double precision"]
+                if wrong:
+                    print(f"table {table}: {len(wrong)} angle columns are not decimal "
+                          f"(e.g. {wrong[0]} is {types[wrong[0]]}): values are truncated. "
+                          f"Drop the table to recreate it (its history is lost)", file=sys.stderr)
+                else:
+                    print(f"table {table}: exists")
+        sql(crate, crate_tables.flat_view(tenant))
+        return True
+    except RuntimeError as e:
+        print(e, file=sys.stderr)
+        return False
+
+
 def register_subscriptions(orion, tenant):
+    ok = True
+    for pattern, sub_tenant in (("*.json", tenant), ("dds/*.json", "")):
+        ok &= register_subscription_files(orion, sub_tenant, pattern)
+    return ok
+
+
+def register_subscription_files(orion, tenant, pattern):
     headers = {"Content-Type": "application/ld+json", "Accept": "application/json"}
     if tenant:
         headers["NGSILD-Tenant"] = tenant
     ok = True
-    for path in sorted(glob.glob(os.path.join(HERE, "subscriptions", "*.json"))):
+    for path in sorted(glob.glob(os.path.join(HERE, "subscriptions", pattern))):
         sub = json.load(open(path))
         status, _ = http("POST", f"{orion}/ngsi-ld/v1/subscriptions", sub, headers)
         if status == 201:
@@ -110,6 +166,7 @@ def register_dashboards(grafana, auth):
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--orion", default="http://127.0.0.1:1026")
+    p.add_argument("--crate", default="http://127.0.0.1:4200")
     p.add_argument("--grafana", default="http://127.0.0.1:3000")
     p.add_argument("--tenant", default=os.environ.get("ERGO_TENANT", "arise_ergo"),
                    help="NGSI-LD tenant, as orion_bridge's (default arise_ergo; '' = Orion's "
@@ -118,8 +175,10 @@ def main():
     args = p.parse_args()
     auth = os.environ.get("GRAFANA_AUTH", "admin:admin")
 
+    # Tables before subscriptions: the first notification would create them.
+    ok = wait("CrateDB", args.crate, args.wait) and register_tables(args.crate, args.tenant)
     ok = wait("Orion-LD", f"{args.orion}/version", args.wait) and \
-        register_subscriptions(args.orion, args.tenant)
+        register_subscriptions(args.orion, args.tenant) and ok
     ok = wait("Grafana", f"{args.grafana}/api/health", args.wait) and \
         register_dashboards(args.grafana, auth) and ok
     sys.exit(0 if ok else 1)

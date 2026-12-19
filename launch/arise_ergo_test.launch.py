@@ -35,6 +35,13 @@ def generate_launch_description():
         description='NGSI-LD tenant orion_bridge writes to in the shared arise_fiware stack '
                     "(empty: Orion's default tenant, as in v1)")
 
+    use_dds_enabler = DeclareLaunchArgument(
+        'use_dds_enabler',
+        default_value='false',
+        description='Start record_publisher: the person followed on the fixed topic '
+                    '/arise_ergo/operator/ergo_record, for the DDS Enabler of arise_fiware '
+                    '(needs single_body:=true; published on the FIWARE DDS domain 50)')
+
     use_llm = DeclareLaunchArgument(
         'use_llm',
         default_value='false',
@@ -138,9 +145,18 @@ def generate_launch_description():
         output='screen',
         condition=IfCondition(LaunchConfiguration('use_orion')))
 
+    record_publisher = Node(
+        package='arise_ergo_core',
+        executable='record_publisher',
+        name='record_publisher',
+        parameters=min_age_params,
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('use_dds_enabler')))
+
     return LaunchDescription([
         use_rviz,
         use_llm,
+        use_dds_enabler,
         use_orion,
         tenant,
         body_ids,
@@ -155,4 +171,5 @@ def generate_launch_description():
         ergo_alert,
         ergo_advisor,
         orion_bridge,
+        record_publisher,
     ])
