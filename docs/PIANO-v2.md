@@ -1,6 +1,6 @@
 # ARISE Ergo v2: stato e piano per continuare
 
-Aggiornato il 2026-12-19, a fine sessione in `~/Projects/arise_ergo_dckr`. Da qui in avanti si
+Aggiornato il 2026-12-19 (seconda sessione, in questa cartella). Da qui in avanti si
 lavora in **`~/Projects/arise_ergo_v2`** (questa cartella). Piano di partenza:
 `~/.claude/plans/sharded-riding-sedgewick.md`.
 
@@ -10,8 +10,8 @@ lavora in **`~/Projects/arise_ergo_v2`** (questa cartella). Piano di partenza:
 code ~/Projects/arise_ergo_v2
 ```
 
-Nella nuova sessione di Claude Code: *"leggi docs/PIANO-v2.md e continua dal punto 1 dei prossimi
-passi"*.
+Nella nuova sessione di Claude Code: *"leggi docs/PIANO-v2.md e continua"*. Fatti i punti 1, 2 e
+5bis (DDS Enabler); il prossimo è il 3 (webcam), poi le prove del 5bis.
 
 ## Regole che valgono sempre
 
@@ -94,12 +94,21 @@ Dettagli e numeri: [validation-v2.md](validation-v2.md).
    `record_publisher` pubblica un `ErgoRecord` per campione direttamente sul dominio FIWARE 50;
    `arise_fiware` ha Orion-LD 1.14.0 con `-wip dds`. Il DDS Router è stato provato e scartato (il
    DDS Enabler non riceve i tipi). Dettagli in `validation-v2.md`, *DDS Enabler in the pipeline*.
-   Restano da fare:
-   - cancellare a mano `mtarise_ergo.etergodata` (angoli `BIGINT`, solo dati del corpo finto)
-     perché `register.py` la ricrei con colonne decimali;
-   - la stessa perdita di decimali riguarda con ogni probabilità la v1 (non verificato, la v1 non
-     si tocca);
-   - decidere se `use_dds_enabler` diventa il default al posto di `use_orion`;
-   - ARISE v2 dovrà pubblicare anch'esso sul dominio 50 (README di `arise_fiware`, sezione DDS).
+   Provato solo col corpo finto per pochi minuti. Restano da fare, in ordine:
+   1. prove: webcam (punto 3, con `use_dds_enabler:=true`), corsa lunga (~1 h: campioni persi,
+      memoria), Orion riavviato con la pipeline accesa, Ergo + ARISE v2 insieme sul dominio 50;
+   2. `register.py` scrive nella tabella interna di QuantumLeap (`doc.md_ets_metadata`): fissare la
+      versione di QuantumLeap in `arise_fiware` e scriverne il motivo;
+   3. test per `record_publisher` e `fiware/crate_tables.py`;
+   4. il dominio 50 sta in due posti (default di `record_publisher`, `config-dds.json` di
+      `arise_fiware`): commento incrociato o controllo in `register.py`;
+   5. dopo le prove, decidere se `use_dds_enabler` diventa il default e `orion_bridge` resta di
+      riserva o si toglie;
+   6. cancellare a mano `mtarise_ergo.etergodata` (angoli `BIGINT`, solo dati del corpo finto)
+      perché `register.py` la ricrei con colonne decimali; la stessa perdita di decimali riguarda
+      con ogni probabilità la v1 (non verificato, la v1 non si tocca);
+   7. ARISE v2 dovrà pubblicare anch'esso sul dominio 50 (README di `arise_fiware`, sezione DDS).
+   Limiti noti: niente tenant per le entità DDS (stanno nel tenant di default), config DDS fissa
+   (nuovi topic = riavvio di Orion), `-wip dds` è sperimentale, una persona alla volta.
 6. Per ARISE v2 (`~/Projects/ros2_arise_v2`): spostarlo su `arise_fiware` con un suo tenant e un suo
    `register.py` (README di `arise_fiware`, sezione *Adding a project*). È lavoro di quel repo.
