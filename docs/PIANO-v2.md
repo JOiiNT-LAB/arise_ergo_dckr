@@ -1,0 +1,96 @@
+# ARISE Ergo v2: stato e piano per continuare
+
+Aggiornato il 2026-12-19, a fine sessione in `~/Projects/arise_ergo_dckr`. Da qui in avanti si
+lavora in **`~/Projects/arise_ergo_v2`** (questa cartella). Piano di partenza:
+`~/.claude/plans/sharded-riding-sedgewick.md`.
+
+## Come ripartire
+
+```bash
+code ~/Projects/arise_ergo_v2
+```
+
+Nella nuova sessione di Claude Code: *"leggi docs/PIANO-v2.md e continua dal punto 1 dei prossimi
+passi"*.
+
+## Regole che valgono sempre
+
+- **`~/Projects/arise_ergo_dckr` non si tocca**: è la v1 di lavoro quotidiano (branch
+  `feature/ros4hri-ergo-advisor`, tag `v1.0.0`). I suoi container (`orion`, `mongodb`,
+  `arise_ergo_dckr`, …) non si fermano né si avviano senza chiedere.
+- Prove ROS sempre con **`ROS_DOMAIN_ID=77`**, mai 26.
+- Lo stack FIWARE v1 e `arise_fiware` usano le stesse porte (1026, 3000, 4200, 5432, 8668, 27017):
+  mai accesi insieme. Prima di avviare `arise_fiware` controllare `docker ps`.
+- Push, tag, creazione o rinomina di repo su GitHub: **solo con l'ok esplicito dell'utente**.
+- Il `main` di `ergo_pkg_py` (commit di Mario `7c4d925`) resta com'è: niente merge.
+
+## Dove sta cosa
+
+| Cartella | Repo (futuro nome GitHub) | Branch | Stato |
+|---|---|---|---|
+| `~/Projects/arise_ergo_v2` | `arise_ergo` (oggi `arise_ergo_dckr`) | `arise-v2` | solo locale |
+| `components/arise_ergo_core` | `arise_ergo_core` (oggi `ergo_pkg_py`) | `arise-v2` | solo locale |
+| `components/arise_ergo_msgs` | `arise_ergo_msgs` (nuovo) | `main` | solo locale, repo da creare |
+| `components/hri_body_detect` | `ros4hri/hri_body_detect` | tag 3.4.1 | upstream, invariato |
+| `~/Projects/arise_fiware` | `arise_fiware` (nuovo, condiviso con ARISE v2) | `main` | solo locale, repo da creare, nessun remote |
+
+Docker (tutto fermo): immagine `arise_ergo_v2:jazzy` (container `arise_ergo_v2`), stack
+`arise_fiware` (container `fiware_*`, volumi `arise_fiware_*`), baseline v1 (`v1b_*`, immagini
+`arise_ergo_v1b:*`, servono solo per rimisurare la v1).
+
+## Fatto
+
+- **Fase 0, baseline v1**: [validation-v1-baseline.md](validation-v1-baseline.md), corse e script in
+  `validation/`.
+- **Fase 1, moduli separati**: `arise_ergo_core`, `arise_ergo_msgs`, `arise_fiware`; FIWARE nel
+  tenant `arise_ergo` (schema CrateDB `mtarise_ergo`), registrato da `fiware/register.py`;
+  `hri_face_detect` tolto.
+- **Fase 2, Jazzy**: `Dockerfile.jazzy` (Vulcanexus jazzy 4.5.0), mediapipe 0.10.35; `hri_msgs`,
+  `human_description` da apt; `hri_rviz` tolto. 161 test, confronto col corpo finto uguale alla v1.
+- **Fase 3, DDS Enabler**: funziona su Jazzy **solo con l'ambiente Vulcanexus**
+  (`/opt/vulcanexus/jazzy/setup.bash`, ora usato da immagine e script). `orion_bridge` resta il
+  default perché il modulo DDS mappa un topic fisso su un'entità con un attributo annidato.
+
+Dettagli e numeri: [validation-v2.md](validation-v2.md).
+
+## Prossimi passi
+
+1. **Decisioni da prendere con l'utente** (all'inizio della sessione):
+   - LLM: proposta = Ollama dell'host (systemd, porta 11434) con `gemma4:12b` (provato: buone
+     risposte it/en in 3–7 s); togliere il servizio `ollama` dal compose, default di
+     `ergo_advisor` `model` da `qwen2.5:7b-instruct` a `gemma4:12b`.
+   - Lettura tf in `ergodata_calculator`: oggi i 15 frame sono letti uno per uno a "latest" e a un
+     cambio di postura il campione può mescolarne due (su Jazzy 0–5 campioni per corsa, a volte un
+     WARNING con RULA 6 invece di 5). Proposta: leggere tutti i frame allo stesso istante.
+   - DDS Enabler come alternativa a `orion_bridge`: serve un topic fisso col record già unito della
+     persona seguita (es. `/humans/bodies/selected/ergo_record`) e un argomento `use_dds_enabler`.
+     Farlo ora o rimandare.
+2. **Applicare le decisioni** del punto 1, ciascuna con commit suo, e rifare il confronto:
+   ```bash
+   cd ~/Projects/arise_fiware && docker compose up -d          # solo se la v1 è spenta
+   cd ~/Projects/arise_ergo_v2 && ROS_DOMAIN_ID=77 docker compose up -d arise_ergo
+   docker exec arise_ergo_v2 bash -c 'source /opt/vulcanexus/jazzy/setup.bash && cd $ROS_WS && colcon build --symlink-install && source install/setup.bash && colcon test --packages-select arise_ergo_core; colcon test-result --all'
+   ROS_DOMAIN_ID=77 validation/record_run.sh arise_ergo_v2 jazzy \
+     /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py validation/<nome> single_body:=true
+   python3 validation/compare_summaries.py validation/v1-run1/summary.json validation/<nome>/summary.json
+   python3 validation/check_grafana_panels.py edw7n9k3jc4cge2 urn:ngsi-ld:ErgoData:operator
+   ```
+   Se cambia la lettura tf, il riferimento non è più la v1 alla lettera: aggiornare il criterio in
+   `validation-v2.md` (stessi punteggi per postura, nessun campione di transizione).
+3. **Prova con una persona vera**, webcam (`v4l2_camera` + `use_camera:=false use_depth:=false`,
+   comandi in `validation-v2.md`, fase 2): vedere che la catena arriva fino a Grafana. I numeri
+   possono differire dalla v1 (niente profondità).
+4. **Pubblicazione su GitHub**, solo con l'ok dell'utente, in quest'ordine:
+   1. creare `JOiiNT-LAB/arise_ergo_msgs` e `JOiiNT-LAB/arise_fiware` (chiedere se privati);
+   2. rinominare `arise_ergo_dckr` → `arise_ergo` e `ergo_pkg_py` → `arise_ergo_core` (i vecchi URL
+      restano validi grazie al redirect, la cartella v1 continua a funzionare);
+   3. aggiornare i remote locali (`git remote set-url origin …` in core e integratore, `git remote
+      add origin …` in `arise_fiware`);
+   4. push dei branch `arise-v2` (integratore, core) e `main` (msgs, fiware), poi tag
+      `v2.0.0-alpha` (fase 1) e `v2.0.0-beta` (Jazzy) con la nota "RealSense non verificata";
+   5. controllare che `git clone --recurse-submodules -b arise-v2 …/arise_ergo.git` funzioni da zero.
+5. **Prima di usare la v2 al lavoro**: prova con la RealSense (`use_depth:=true`), riferimento di
+   postura (`launch/posture_reference.json`), punteggi su una persona vera. Poi si può passare il
+   lavoro quotidiano da `arise_ergo_dckr` a questa cartella.
+6. Per ARISE v2 (`~/Projects/ros2_arise_v2`): spostarlo su `arise_fiware` con un suo tenant e un suo
+   `register.py` (README di `arise_fiware`, sezione *Adding a project*). È lavoro di quel repo.
