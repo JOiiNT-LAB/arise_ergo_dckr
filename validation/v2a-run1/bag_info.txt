@@ -1,0 +1,15 @@
+
+Files:             run_bag_0.db3
+Bag size:          799.4 KiB
+Storage id:        sqlite3
+Duration:          79.633193354s
+Start:             Dec 19 2026 19:50:38.771356342 (1797706238.771356342)
+End:               Dec 19 2026 19:51:58.404549696 (1797706318.404549696)
+Messages:          7086
+Topic information: Topic: /humans/bodies/default/rula_score | Type: arise_ergo_msgs/msg/RULAScore | Count: 781 | Serialization Format: cdr
+                   Topic: /humans/bodies/default/ergo_data | Type: arise_ergo_msgs/msg/ErgoData | Count: 780 | Serialization Format: cdr
+                   Topic: /humans/bodies/default/reba_score | Type: arise_ergo_msgs/msg/RebaScore | Count: 781 | Serialization Format: cdr
+                   Topic: /humans/bodies/default/ergo_alert | Type: arise_ergo_msgs/msg/ErgoAlert | Count: 5 | Serialization Format: cdr
+                   Topic: /humans/bodies/tracked | Type: hri_msgs/msg/IdsList | Count: 2349 | Serialization Format: cdr
+                   Topic: /humans/bodies/selected | Type: hri_msgs/msg/IdsList | Count: 2390 | Serialization Format: cdr
+

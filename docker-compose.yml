@@ -1,64 +1,9 @@
+# ARISE Ergo v2. The FIWARE stack is not here: it is the shared arise_fiware
+# repository (Orion-LD on 1026, Grafana on 3000), started separately; start.sh
+# starts it when it finds it and registers this project's data there.
+name: arise_ergo_v2
+
 services:
-
-  # ── FIWARE STACK ───────────────────────────────────
-
-  mongodb:
-    image: mongo:4.4
-    container_name: mongodb
-    network_mode: host
-    command: --bind_ip_all
-    volumes:
-      - mongodb:/data
-
-  orion:
-    image: fiware/orion-ld:1.13.0-PRE-1858
-    container_name: orion
-    privileged: true
-    network_mode: host
-    ipc: host
-    depends_on:
-      - mongodb
-    command: -dbhost 127.0.0.1 -logLevel DEBUG -mongocOnly
-    # DDS module disabled: XTypes type resolution never completes between Vulcanexus
-    # Humble's Fast DDS (2.6.1) and the Fast DDS bundled in Orion-LD (tried on two
-    # Orion-LD releases). Data reaches Orion via orion_bridge.py instead.
-    # volumes:
-    #   - ./conf/orionld/config-dds.json:/root/config-dds.json:ro   # era ../ergo_dev/conf/...
-
-  crate-db:
-    image: crate:5.6.5
-    container_name: crate-db
-    network_mode: host
-    command: crate -Cdiscovery.type=single-node -Chttp.cors.allow-origin="*"
-    environment:
-      - CRATE_HEAP_SIZE=2g
-
-  quantumleap:
-    build: ./build/quantumleap   
-    container_name: quantumleap
-    network_mode: host
-    depends_on:
-      - crate-db
-    environment:
-      - CRATE_HOST=127.0.0.1
-      - ORION_HOST=127.0.0.1
-      - AUTOMATIC_SUBSCRIPTION=true
-    volumes:
-      - ./conf/quantumleap/subscriptions:/src/ngsi-timeseries-api/src/subscriptions
-
-  grafana:
-    image: grafana/grafana:latest
-    container_name: grafana
-    network_mode: host
-    depends_on:
-      - crate-db
-    environment:
-      - GF_INSTALL_PLUGINS=yesoreyeram-infinity-datasource
-    volumes:
-      - ./conf/grafana/dashboard.yaml:/etc/grafana/provisioning/dashboards/main.yaml
-      - ./conf/grafana/datasources:/etc/grafana/provisioning/datasources
-      - ./conf/grafana/alerting:/etc/grafana/provisioning/alerting
-      - ./conf/grafana/dashboards:/var/lib/grafana/dashboards
 
   # ── LOCAL LLM (optional) ───────────────────────────
   # Only started with `docker compose --profile llm up -d`; used by the
@@ -83,7 +28,8 @@ services:
 
   # ── ARISE ERGONOMICS ───────────────────────────────
 
-  arise_ergo_dckr:
+  arise_ergo:
+    image: arise_ergo_v2:humble
     build:
       context: .
       dockerfile: Dockerfile
@@ -91,13 +37,10 @@ services:
         HOME: /home/ros_user
         ROS_WS: /home/ros_user/catkin_ws
         ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-26}
-    container_name: arise_ergo_dckr
+    container_name: arise_ergo_v2
     privileged: true
     network_mode: host
     ipc: host
-    depends_on:
-      - orion
-      - quantumleap
     environment:
       - DISPLAY=$DISPLAY
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-26}
@@ -106,13 +49,12 @@ services:
     volumes:
       - "$HOME/.Xauthority:/root/.Xauthority:rw"
       - "/tmp/.X11-unix:/tmp/.X11-unix:rw"
-      - "./components/hri_face_detect:/home/ros_user/catkin_ws/src/hri_face_detect"
       - "./components/hri_body_detect:/home/ros_user/catkin_ws/src/hri_body_detect"
       - "./components/hri_rviz:/home/ros_user/catkin_ws/src/hri_rviz"
       - "./components/human_description:/home/ros_user/catkin_ws/src/human_description"
       - "./components/hri_msgs:/home/ros_user/catkin_ws/src/hri_msgs"
-      - "./components/hri_ergonomics_msgs:/home/ros_user/catkin_ws/src/hri_ergonomics_msgs"
-      - "./components/ergo_pkg_py:/home/ros_user/catkin_ws/src/ergo_pkg_py"
+      - "./components/arise_ergo_msgs:/home/ros_user/catkin_ws/src/arise_ergo_msgs"
+      - "./components/arise_ergo_core:/home/ros_user/catkin_ws/src/arise_ergo_core"
       - "./launch:/home/ros_user/catkin_ws/launch"
     # No explicit `devices:` entry: `privileged: true` above already exposes the
     # host's /dev, so the RealSense is reachable either way. Naming /dev/video0
@@ -122,5 +64,4 @@ services:
     tty: true
 
 volumes:
-  mongodb: ~
   ollama: ~

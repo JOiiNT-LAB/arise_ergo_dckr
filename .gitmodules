@@ -2,10 +2,6 @@
 	path = components/hri_body_detect
 	url = https://github.com/ros4hri/hri_body_detect.git
 	branch = humble-devel
-[submodule "components/hri_face_detect"]
-	path = components/hri_face_detect
-	url = https://github.com/JOiiNT-LAB/hri_face_detect.git
-	branch = humble-devel
 [submodule "components/hri_rviz"]
 	path = components/hri_rviz
 	url = https://github.com/JOiiNT-LAB/hri_rviz.git
@@ -15,10 +11,13 @@
 	url = https://github.com/JOiiNT-LAB/human_description.git
 	branch = humble-devel
 [submodule "components/ergo_pkg_py"]
-	path = components/ergo_pkg_py
-	url = https://github.com/JOiiNT-LAB/ergo_pkg_py.git
-	branch = main
+	path = components/arise_ergo_core
+	url = https://github.com/JOiiNT-LAB/arise_ergo_core.git
+	branch = arise-v2
 [submodule "components/hri_msgs"]
 	path = components/hri_msgs
 	url = https://github.com/ros4hri/hri_msgs.git
 	branch = humble-devel
+[submodule "components/arise_ergo_msgs"]
+	path = components/arise_ergo_msgs
+	url = https://github.com/JOiiNT-LAB/arise_ergo_msgs.git

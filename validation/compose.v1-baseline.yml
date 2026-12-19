@@ -1,4 +1,5 @@
-# Override used only to measure the v1 baseline from a second checkout, next to the
+# Works on a checkout of tag v1.0.0 only (its docker-compose.yml still has the FIWARE
+# stack). Override used only to measure the v1 baseline from a second checkout, next to the
 # working v1 install: every container gets a v1b_ name, the Mongo volume lives in
 # the arise_ergo_v1b project, the images are the v1 ones under a separate tag, and
 # nothing is built or pulled.

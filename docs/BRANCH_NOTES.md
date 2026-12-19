@@ -1,10 +1,14 @@
 # Branch notes — `feature/ros4hri-ergo-advisor`
 
+> **v1 history.** These notes describe v1 (tag `v1.0.0`), with the names of that time:
+> `ergo_pkg_py` is now `arise_ergo_core`, `hri_ergonomics_msgs` is `arise_ergo_msgs`, the FIWARE
+> stack moved to `arise_fiware`. v2 changes and their checks: `docs/validation-v2.md` of `arise_ergo`.
+
 Status: 2026-10-09. This file records what changed on this branch compared with
 `main_integration`, why, how it was checked and the known limitations. The README
 describes the pipeline as it is now; this file explains how it got there. The
 package-level notes are in
-[components/ergo_pkg_py/docs/BRANCH_NOTES.md](../components/ergo_pkg_py/docs/BRANCH_NOTES.md).
+[components/arise_ergo_core/docs/BRANCH_NOTES.md](../components/arise_ergo_core/docs/BRANCH_NOTES.md).
 
 ## What the branch does
 

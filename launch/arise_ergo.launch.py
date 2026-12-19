@@ -35,6 +35,12 @@ def generate_launch_description():
         description='Start orion_bridge — set to false to test the ROS2 side without '
                     'writing to the FIWARE stack')
 
+    tenant = DeclareLaunchArgument(
+        'tenant',
+        default_value='arise_ergo',
+        description='NGSI-LD tenant orion_bridge writes to in the shared arise_fiware stack '
+                    "(empty: Orion's default tenant, as in v1)")
+
     use_llm = DeclareLaunchArgument(
         'use_llm',
         default_value='false',
@@ -57,7 +63,7 @@ def generate_launch_description():
     is_single_body = PythonExpression(["'", LaunchConfiguration('single_body'), "' == 'true'"])
 
     body_selector = Node(
-        package='ergo_pkg_py',
+        package='arise_ergo_core',
         executable='body_selector',
         name='body_selector',
         output='screen',
@@ -124,7 +130,7 @@ def generate_launch_description():
         condition=IfCondition(LaunchConfiguration('use_rviz')))
 
     ergodata_calculator = Node(
-        package='ergo_pkg_py',
+        package='arise_ergo_core',
         executable='ergodata_calculator',
         name='ergodata_calculator',
         # Trunk and neck are measured from skeleton2d and the aligned depth,
@@ -141,21 +147,21 @@ def generate_launch_description():
         output='screen')
 
     rula_calculator = Node(
-        package='ergo_pkg_py',
+        package='arise_ergo_core',
         executable='rula_calculator',
         name='rula_calculator',
         parameters=min_age_params,
         output='screen')
 
     reba_calculator = Node(
-        package='ergo_pkg_py',
+        package='arise_ergo_core',
         executable='reba_calculator',
         name='reba_calculator',
         parameters=min_age_params,
         output='screen')
 
     ergo_alert = Node(
-        package='ergo_pkg_py',
+        package='arise_ergo_core',
         executable='ergo_alert',
         name='ergo_alert',
         # critical_threshold 6 instead of RULA's 7 (act immediately): wrist,
@@ -165,7 +171,7 @@ def generate_launch_description():
         output='screen')
 
     ergo_advisor = Node(
-        package='ergo_pkg_py',
+        package='arise_ergo_core',
         executable='ergo_advisor',
         name='ergo_advisor',
         parameters=min_age_params,
@@ -173,13 +179,14 @@ def generate_launch_description():
         condition=IfCondition(LaunchConfiguration('use_llm')))
 
     orion_bridge = Node(
-        package='ergo_pkg_py',
+        package='arise_ergo_core',
         executable='orion_bridge',
         name='orion_bridge',
         parameters=min_age_params + [{
             'entity_name': ParameterValue(
                 PythonExpression(["'operator' if ", is_single_body, " else ''"]),
-                value_type=str)}],
+                value_type=str),
+            'tenant': ParameterValue(LaunchConfiguration('tenant'), value_type=str)}],
         output='screen',
         condition=IfCondition(LaunchConfiguration('use_orion')))
 
@@ -187,6 +194,7 @@ def generate_launch_description():
         use_rviz,
         use_camera,
         use_orion,
+        tenant,
         use_llm,
         body_min_age,
         single_body,

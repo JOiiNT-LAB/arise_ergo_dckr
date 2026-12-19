@@ -30,6 +30,7 @@ numbers with the scripts in [`validation/`](../validation/).
 - No camera: `launch/arise_ergo_test.launch.py` with `launch/fake_body_publisher.py`.
 
 ```bash
+# on a checkout of v1.0.0 (the compose file of later commits has no FIWARE stack)
 ROS_DOMAIN_ID=77 docker compose -p arise_ergo_v1b -f docker-compose.yml \
   -f validation/compose.v1-baseline.yml up -d --no-build
 docker exec v1b_arise_ergo bash -c 'source /opt/ros/humble/setup.bash && colcon build --symlink-install'
