@@ -63,37 +63,19 @@ Dettagli e numeri: [validation-v2.md](validation-v2.md).
      `validation-v2.md`, *Transition samples*).
    - DDS Enabler: **rimandato, ma è un obiettivo della v2**, non un'alternativa facoltativa. La v2
      esiste per passare a Jazzy *e* al DDS Enabler, allineandosi ad ARISE v2. Va fatto prima della
-     pubblicazione definitiva (`v2.0.0`), vedi punto 5bis.
-2. **Applicare le decisioni** del punto 1, ciascuna con commit suo, e rifare il confronto:
-   ```bash
-   cd ~/Projects/arise_fiware && docker compose up -d          # solo se la v1 è spenta
-   cd ~/Projects/arise_ergo_v2 && ROS_DOMAIN_ID=77 docker compose up -d arise_ergo
-   docker exec arise_ergo_v2 bash -c 'source /opt/vulcanexus/jazzy/setup.bash && cd $ROS_WS && colcon build --symlink-install && source install/setup.bash && colcon test --packages-select arise_ergo_core; colcon test-result --all'
-   ROS_DOMAIN_ID=77 validation/record_run.sh arise_ergo_v2 jazzy \
-     /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py validation/<nome> single_body:=true
-   python3 validation/compare_summaries.py validation/v1-run1/summary.json validation/<nome>/summary.json
-   python3 validation/check_grafana_panels.py edw7n9k3jc4cge2 urn:ngsi-ld:ErgoData:operator
-   ```
-   Se cambia la lettura tf, il riferimento non è più la v1 alla lettera: aggiornare il criterio in
-   `validation-v2.md` (stessi punteggi per postura, nessun campione di transizione).
-3. **Prova con una persona vera**, webcam (`v4l2_camera` + `use_camera:=false use_depth:=false`,
-   comandi in `validation-v2.md`, fase 2): vedere che la catena arriva fino a Grafana. I numeri
-   possono differire dalla v1 (niente profondità).
-4. **Pubblicazione su GitHub**, solo con l'ok dell'utente, in quest'ordine:
-   1. creare `JOiiNT-LAB/arise_ergo_msgs` e `JOiiNT-LAB/arise_fiware` (chiedere se privati);
-   2. rinominare `arise_ergo_dckr` → `arise_ergo` e `ergo_pkg_py` → `arise_ergo_core` (i vecchi URL
-      restano validi grazie al redirect, la cartella v1 continua a funzionare);
-   3. aggiornare i remote locali (`git remote set-url origin …` in core e integratore, `git remote
-      add origin …` in `arise_fiware`);
-   4. push dei branch `arise-v2` (integratore, core) e `main` (msgs, fiware), poi tag
-      `v2.0.0-alpha` (fase 1) e `v2.0.0-beta` (Jazzy) con la nota "RealSense non verificata";
-   5. controllare che `git clone --recurse-submodules -b arise-v2 …/arise_ergo.git` funzioni da zero.
-5. **Prima di usare la v2 al lavoro**: prova con la RealSense (`use_depth:=true`), riferimento di
-   postura (`launch/posture_reference.json`), punteggi su una persona vera. Poi si può passare il
-   lavoro quotidiano da `arise_ergo_dckr` a questa cartella.
-5bis. **DDS Enabler al posto di `orion_bridge`** (obbligatorio per la v2): un topic fisso con il
-   record già unito della persona seguita (es. `/humans/bodies/selected/ergo_record`), l'argomento
-   `use_dds_enabler`, la config DDS di Orion-LD in `arise_fiware` e il lato Grafana/CrateDB per
-   l'attributo annidato (o un record piatto). Poi confronto con `orion_bridge` sulla stessa corsa.
+     pubblicazione definitiva (`v2.0.0`), vedi punto 5bis. **DDS Enabler al posto di `orion_bridge`** (obbligatorio per la v2). Prove del 2026-12-19
+   in `validation-v2.md` (*DDS Enabler: what a full replacement…*). Progetto proposto:
+   - un nodo `selected_relay` ripubblica `ergo_data`, `rula_score`, `reba_score`, `ergo_alert` della
+     persona seguita su topic fissi `/humans/bodies/selected/…`; argomento `use_dds_enabler`;
+   - config DDS: i quattro topic sulla stessa entità `urn:ngsi-ld:ErgoData:operator` (attributi
+     annidati), nel tenant di default;
+   - subscription QuantumLeap nel tenant di default con `watchedAttributes: ["ergoData"]` e
+     `fiware-service: arise_ergo`, tipo di entità diverso (es. `ErgoRecord`) per non mescolarsi con
+     la tabella di `orion_bridge`;
+   - `register.py` crea prima la tabella CrateDB con sottocolonne `double` (altrimenti 60.7 → 60);
+   - dashboard Grafana che legge `ergorecord['…']`.
+   Da decidere con l'utente: un Orion-LD condiviso ascolta **un solo dominio DDS** (Ergo 26, ARISE
+   v2 30); `arise_fiware` passa a Orion-LD 1.14.0 con un config DDS che raccoglie i topic di tutti i
+   progetti.
 6. Per ARISE v2 (`~/Projects/ros2_arise_v2`): spostarlo su `arise_fiware` con un suo tenant e un suo
    `register.py` (README di `arise_fiware`, sezione *Adding a project*). È lavoro di quel repo.

@@ -161,6 +161,30 @@ published by the pipeline), or a QuantumLeap/Grafana side that reads the nested 
 Postponed on 2026-12-19, but required: v2 exists to move to Jazzy *and* to the DDS Enabler, in line
 with ARISE v2 (PIANO-v2.md, step 5bis).
 
+### DDS Enabler: what a full replacement of `orion_bridge` needs (2026-12-19)
+
+Probes with Orion-LD 1.14.0 (`-wip dds`) in place of `fiware_orion`, domain 77, fake body with
+`use_orion:=false single_body:=false`; every test object removed afterwards.
+
+- **Several topics, one entity**: `rt/humans/bodies/default/{ergo_data,rula_score,ergo_alert}`
+  mapped to the same `entityId` with attributes `ergoData`, `rulaScore`, `ergoAlert`: the entity
+  carries all three, each the whole message. So the merge `orion_bridge` does can be done by the
+  mapping, with a QuantumLeap subscription whose `watchedAttributes` is the angles attribute (one
+  row per skeleton sample, with the latest scores and alert). Not tried yet.
+- **No tenant**: the DDS config has no tenant field and Orion-LD no option for it: DDS entities
+  go to the default tenant. A subscription in the default tenant with `receiverInfo`
+  `fiware-service: arise_ergo_ddstest` made QuantumLeap write to the schema `mtarise_ergo_ddstest`
+  (376 rows): the CrateDB side can still be per project.
+- **Nested attributes in CrateDB**: QuantumLeap stores each attribute as an `object` column
+  (`ergodata['left_arm_angle']`). Sub-column types are taken from the first value, and the DDS
+  Enabler writes `60.0` as `60`: `left_arm_angle` became `bigint`, and CrateDB then **truncates
+  60.7 to 60 without an error** (checked on a scratch table). The table has to exist with `double`
+  sub-columns before the first notification.
+- **One DDS domain per Orion-LD**: the config has one `domain`. ARISE Ergo works on 26, ARISE v2 on
+  30: one shared Orion-LD can listen to only one of them.
+- `ros2 topic pub` of `arise_ergo_msgs/RULAScore` from the v2 container did not reach Orion-LD
+  (`"uninitialized"`), while the pipeline's own publishers of the same type did. Not investigated.
+
 ### Transition samples
 
 `ergodata_calculator` used to look up each of the 15 body frames at "latest" (`Time()`), one by one.
