@@ -1,0 +1,31 @@
+# Override used only to measure the v1 baseline from a second checkout, next to the
+# working v1 install: every container gets a v1b_ name, the Mongo volume lives in
+# the arise_ergo_v1b project, the images are the v1 ones under a separate tag, and
+# nothing is built or pulled.
+#
+#   docker compose -p arise_ergo_v1b -f docker-compose.yml \
+#     -f validation/compose.v1-baseline.yml up -d --no-build
+#
+# The ports are still the fixed v1 ports (network_mode: host): only start it while
+# the working FIWARE stack is stopped.
+services:
+  mongodb:
+    container_name: v1b_mongodb
+    pull_policy: never
+  orion:
+    container_name: v1b_orion
+    pull_policy: never
+  crate-db:
+    container_name: v1b_crate-db
+    pull_policy: never
+  quantumleap:
+    container_name: v1b_quantumleap
+    image: arise_ergo_v1b-quantumleap:v1.0.0
+    pull_policy: never
+  grafana:
+    container_name: v1b_grafana
+    pull_policy: never
+  arise_ergo_dckr:
+    container_name: v1b_arise_ergo
+    image: arise_ergo_v1b:v1.0.0
+    pull_policy: never
