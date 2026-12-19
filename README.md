@@ -286,7 +286,7 @@ curl -s -H 'NGSILD-Tenant: arise_ergo' http://localhost:1026/ngsi-ld/v1/subscrip
 
 The tenant appears in three places that must agree: `orion_bridge`'s `tenant` launch argument, `receiverInfo` (`fiware-service`) in the subscription, and the schema `mtarise_ergo` in the dashboard queries.
 
-[fiware/orionld/config-dds.json](fiware/orionld/config-dds.json) is the configuration of Orion-LD's DDS module, not in use (see [docs/BRANCH_NOTES.md](docs/BRANCH_NOTES.md)).
+[fiware/orionld/config-dds.json](fiware/orionld/config-dds.json) is the configuration of Orion-LD's DDS module, not in use: on Jazzy the DDS Enabler still cannot resolve the message types (see [docs/validation-v2.md](docs/validation-v2.md#phase-3-orion-lds-dds-enabler-instead-of-orion_bridge)).
 
 ---
 

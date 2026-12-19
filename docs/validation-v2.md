@@ -110,3 +110,32 @@ seen**.
 
 **Not verified: the RealSense.** Not available here. To check before using v2 at work: the
 RealSense run with `use_depth:=true`, the posture reference, and the scores on a real person.
+
+## Phase 3: Orion-LD's DDS Enabler instead of `orion_bridge`
+
+Tried on 2026-12-19: **the data does not reach Orion through DDS; `orion_bridge` stays.**
+
+Setup: Orion-LD started with `-wip dds -configFile` (the DDS config of
+[fiware/orionld/config-dds.json](../fiware/orionld/config-dds.json) on domain 77, topic
+`rt/humans/bodies/default/ergo_data` mapped to a test entity type), in place of `fiware_orion`;
+the Jazzy pipeline on the fake body with `use_orion:=false`, so only DDS could write.
+
+| Orion-LD | Fast DDS / DDS Enabler inside | Result |
+|---|---|---|
+| `1.13.0-PRE-1858` (v1's) | 3.3 / 1.2.0 | topics discovered, entity created with `ddsTypeName` `arise_ergo_msgs::msg::dds_::ErgoData_`, value `"uninitialized"` |
+| `1.14.0` (latest release) | 3.6 / 1.2.2 | topics discovered, no entity |
+
+Both log `Schema for type arise_ergo_msgs::msg::dds_::ErgoData_ not available` for every sample
+(and the same for `rmw_dds_common` types). The DDS Enabler builds the JSON from the remote type
+description, which a Fast DDS 3 participant gets through XTypes 1.3 type lookup; the publishers
+here are ROS 2 Jazzy nodes, whose RMW (`rmw_fastrtps_cpp` 8.4.4) runs on **Fast DDS 2.14** and
+does not provide it. A newer Orion-LD changes the receiving side only, so it cannot help.
+Vulcanexus Jazzy also ships Fast DDS 3.6.2, but the Jazzy RMW is not built on it. The likely way
+through is a ROS 2 distribution whose RMW uses Fast DDS 3 (Kilted and later); not tried.
+
+Even with the types resolved, the DDS module maps a fixed topic name to a fixed entity: it cannot
+follow the random body ids of `hri_body_detect` (`/humans/bodies/<id>/ergo_data`) into the single
+`operator` entity, nor merge the RULA/REBA scores and the alert state into each sample, as
+`orion_bridge` does. So `orion_bridge` would stay for the production entity in any case.
+
+`fiware/orionld/config-dds.json` is kept as the starting point for a later attempt.
