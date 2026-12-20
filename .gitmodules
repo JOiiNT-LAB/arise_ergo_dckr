@@ -17,7 +17,7 @@
 [submodule "components/ergo_pkg_py"]
 	path = components/ergo_pkg_py
 	url = https://github.com/JOiiNT-LAB/ergo_pkg_py.git
-	branch = main
+	branch = main_integration
 [submodule "components/hri_msgs"]
 	path = components/hri_msgs
 	url = https://github.com/ros4hri/hri_msgs.git
