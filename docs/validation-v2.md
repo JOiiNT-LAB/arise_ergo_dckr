@@ -73,7 +73,7 @@ v2), Ubuntu 24.04, Python 3.12.
 | Package | Jazzy | Used in v2 |
 |---|---|---|
 | `hri_body_detect` | no binary, no Jazzy branch (upstream has `humble-devel` only) | submodule at 3.4.1, as v1, built from source: runs unchanged |
-| `hri_rviz`, `libhri` | no binary | submodules at 2.3.0 and 2.10.1 (humble-devel tags), built from source unchanged (`ros-jazzy-magic-enum` from apt); added back on 2026-12-20, first dropped |
+| `hri_rviz`, `libhri` | no binary | submodules at 2.3.0 and 2.10.1 (humble-devel tags), built from source unchanged (`ros-jazzy-magic-enum` from apt); added back on 2026-12-20 (webcam: 2D skeleton on the image and 3D skeleton seen), first dropped |
 | `hri_msgs` | 2.3.2 from apt (v1: the same version from source) | apt, submodule dropped |
 | `human_description`, `launch_pal`, `diagnostic_aggregator`, `tf_transformations`, `realsense2_camera`, `v4l2_camera` | apt | apt; `human_description` submodule dropped |
 | mediapipe | 0.10.9 (v1) has no Python 3.12 wheel | 0.10.35 (as ARISE v2). `hri_body_detect` 3.4.1 uses `mp.tasks.vision.PoseLandmarker`, present; `mp.solutions` is gone and not used |
