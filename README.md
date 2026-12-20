@@ -44,7 +44,7 @@ ARISE aims towards making industrial HRI more accessible and cost-effective, in 
 6. [Grafana Dashboard](#6-grafana-dashboard)
 8. [Architecture Overview](#architecture-overview)
 
-What changed on the `feature/ros4hri-ergo-advisor` branch, why, how it was checked and the known limitations: [docs/BRANCH_NOTES.md](docs/BRANCH_NOTES.md).
+What changed in v1 (branch `feature/ros4hri-ergo-advisor`, merged into `main_integration` and deleted), why, how it was checked and the known limitations: [docs/BRANCH_NOTES.md](docs/BRANCH_NOTES.md).
 
 ---
 

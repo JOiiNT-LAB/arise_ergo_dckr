@@ -17,7 +17,8 @@ riavviato, Ergo + ARISE v2 sul dominio 50).
 ## Regole che valgono sempre
 
 - **`~/Projects/arise_ergo_dckr` non si tocca**: è la v1 di lavoro quotidiano (branch
-  `feature/ros4hri-ergo-advisor`, tag `v1.0.0`). I suoi container (`orion`, `mongodb`,
+  `main_integration`, tag `v1.0.0`; `feature/ros4hri-ergo-advisor` era già unito in
+  `main_integration` ed è stato cancellato il 2026-12-20). I suoi container (`orion`, `mongodb`,
   `arise_ergo_dckr`, …) non si fermano né si avviano senza chiedere.
 - Prove ROS sempre con **`ROS_DOMAIN_ID=77`**, mai 26.
 - Lo stack FIWARE v1 e `arise_fiware` usano le stesse porte (1026, 3000, 4200, 5432, 8668, 27017):
