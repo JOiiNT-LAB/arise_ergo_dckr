@@ -28,7 +28,6 @@ services:
       - "./components/hri_body_detect:/home/ros_user/catkin_ws/src/hri_body_detect"
       - "./components/libhri:/home/ros_user/catkin_ws/src/libhri"
       - "./components/hri_rviz:/home/ros_user/catkin_ws/src/hri_rviz"
-      - "./components/arise_ergo_msgs:/home/ros_user/catkin_ws/src/arise_ergo_msgs"
       - "./components/arise_ergo_core:/home/ros_user/catkin_ws/src/arise_ergo_core"
       - "./launch:/home/ros_user/catkin_ws/launch"
     # No explicit `devices:` entry: `privileged: true` above already exposes the

@@ -10,9 +10,6 @@
 	path = components/arise_ergo_core
 	url = https://github.com/JOiiNT-LAB/arise_ergo_core.git
 	branch = arise-v2
-[submodule "components/arise_ergo_msgs"]
-	path = components/arise_ergo_msgs
-	url = https://github.com/JOiiNT-LAB/arise_ergo_msgs.git
 [submodule "components/libhri"]
 	path = components/libhri
 	url = https://github.com/ros4hri/libhri.git

@@ -32,7 +32,7 @@ riavviato, Ergo + ARISE v2 sul dominio 50).
 |---|---|---|---|
 | `~/Projects/arise_ergo_v2` | `arise_ergo` (oggi `arise_ergo_dckr`) | `arise-v2` | solo locale |
 | `components/arise_ergo_core` | `arise_ergo_core` (oggi `ergo_pkg_py`) | `arise-v2` | solo locale |
-| `components/arise_ergo_msgs` | `arise_ergo_msgs` (nuovo) | `main` | solo locale, repo da creare |
+| `components/arise_ergo_core/arise_ergo_msgs` | dentro `arise_ergo_core` (2026-12-20) | `arise-v2` | solo locale |
 | `components/hri_body_detect` | `ros4hri/hri_body_detect` | tag 3.4.1 | upstream, invariato |
 | `~/Projects/arise_fiware` | `arise_fiware` (nuovo, condiviso con ARISE v2) | `main` | solo locale, repo da creare, nessun remote |
 
@@ -85,12 +85,12 @@ Dettagli e numeri: [validation-v2.md](validation-v2.md).
    strada: frame della webcam non collegato a `camera_link`; `ergodata_calculator` ripubblicava
    l'ultima posa quando il rilevatore perdeva la persona.
 4. **Pubblicazione su GitHub**, solo con l'ok dell'utente, in quest'ordine:
-   1. creare `JOiiNT-LAB/arise_ergo_msgs` e `JOiiNT-LAB/arise_fiware` (chiedere se privati);
+   1. creare `JOiiNT-LAB/arise_fiware` (chiedere se privato); `arise_ergo_msgs` sta dentro il repo core, come gli `_msgs` degli altri moduli ARISE;
    2. rinominare `arise_ergo_dckr` → `arise_ergo` e `ergo_pkg_py` → `arise_ergo_core` (i vecchi URL
       restano validi grazie al redirect, la cartella v1 continua a funzionare);
    3. aggiornare i remote locali (`git remote set-url origin …` in core e integratore, `git remote
       add origin …` in `arise_fiware`);
-   4. push dei branch `arise-v2` (integratore, core) e `main` (msgs, fiware), poi tag
+   4. push dei branch `arise-v2` (integratore, core) e `main` (fiware), poi tag
       `v2.0.0-alpha` (fase 1) e `v2.0.0-beta` (Jazzy) con la nota "RealSense non verificata";
    5. controllare che `git clone --recurse-submodules -b arise-v2 …/arise_ergo.git` funzioni da zero.
 5. **Prima di usare la v2 al lavoro**: prova con la RealSense (`use_depth:=true`), riferimento di

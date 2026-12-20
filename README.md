@@ -17,7 +17,7 @@ A complete stack for real-time human ergonomic assessment using a RealSense came
 > | Module | Repository | Here |
 > |---|---|---|
 > | Ergonomic nodes (`arise_ergo_core`) | `JOiiNT-LAB/arise_ergo_core` (was `ergo_pkg_py`) | `components/arise_ergo_core` |
-> | Messages (`arise_ergo_msgs`) | `JOiiNT-LAB/arise_ergo_msgs` (was `hri_ergonomics_msgs`, inside this repo) | `components/arise_ergo_msgs` |
+> | Messages (`arise_ergo_msgs`) | inside `JOiiNT-LAB/arise_ergo_core` (was `hri_ergonomics_msgs`, inside this repo) | `components/arise_ergo_core/arise_ergo_msgs` |
 > | FIWARE stack, shared with ARISE v2 | `JOiiNT-LAB/arise_fiware` | not a submodule: a checkout next to this one (`../arise_fiware`) |
 >
 > This project's FIWARE data (subscription, Grafana dashboard) is in [`fiware/`](fiware/) and is
@@ -97,7 +97,7 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-Every dependency is in the image (apt and pip, see [Dockerfile.jazzy](Dockerfile.jazzy)); the workspace holds only `arise_ergo_core`, `arise_ergo_msgs` and `hri_body_detect` (bind-mounted from `components/`). The build lives in the container: after `docker compose down` or a new image, the next `start.sh` builds again.
+Every dependency is in the image (apt and pip, see [Dockerfile.jazzy](Dockerfile.jazzy)); the workspace holds only `arise_ergo_core` (with `arise_ergo_msgs`), `libhri`, `hri_rviz` and `hri_body_detect` (bind-mounted from `components/`). The build lives in the container: after `docker compose down` or a new image, the next `start.sh` builds again.
 
 ---
 
@@ -155,7 +155,7 @@ ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py use_rviz:=false
 
 ### Posture measurement
 
-`hri_body_detect` fits a human URDF to each person, but its trunk and head joints are always 0 (upright) and its arms come from inverse kinematics on the wrist of a fixed-size body. `ergodata_calculator` therefore measures trunk, neck and arms itself ([posture_lib.py](components/arise_ergo_core/arise_ergo_core/lib/posture_lib.py)), from `/humans/bodies/<id>/skeleton2d` and the depth aligned to the colour image:
+`hri_body_detect` fits a human URDF to each person, but its trunk and head joints are always 0 (upright) and its arms come from inverse kinematics on the wrist of a fixed-size body. `ergodata_calculator` therefore measures trunk, neck and arms itself ([posture_lib.py](components/arise_ergo_core/arise_ergo_core/arise_ergo_core/lib/posture_lib.py)), from `/humans/bodies/<id>/skeleton2d` and the depth aligned to the colour image:
 
 | Angles | Measured from |
 |---|---|
@@ -186,7 +186,7 @@ The angles are smoothed; a value missing for less than 2 s keeps the last one; i
 The pipeline follows [ROS4HRI (REP-155)](https://www.ros.org/reps/rep-0155.html), the HRI standard used across ARISE:
 
 - **From the standard** (as produced by `hri_body_detect`): body ids are listed on `/humans/bodies/tracked` (`hri_msgs/IdsList`); each body has a root tf frame `body_<body_id>` and one frame per URDF link, `<link>_<body_id>`.
-- **Our extension**: ROS4HRI defines no ergonomic messages, so they are defined in the [`arise_ergo_msgs`](components/arise_ergo_msgs) package, and the ergonomic topics live in the body namespace, next to the standard sub-topics (`skeleton2d`, `joint_states`, `roi`, …):
+- **Our extension**: ROS4HRI defines no ergonomic messages, so they are defined in the [`arise_ergo_msgs`](components/arise_ergo_core/arise_ergo_msgs) package, and the ergonomic topics live in the body namespace, next to the standard sub-topics (`skeleton2d`, `joint_states`, `roi`, …):
 
 | Topic | Type | Publisher |
 |---|---|---|
@@ -202,7 +202,7 @@ Like the ROS4HRI messages, every ergonomic message starts with a `std_msgs/Heade
 
 Every node follows `/humans/bodies/tracked` and creates or removes the per-body publishers and subscriptions as people come and go (a body is dropped after 2 s of absence, so a missed detection does not cause churn). Several people are therefore handled at once. A new id is acted upon only after it has been tracked for `body_min_age` seconds (parameter of every ergonomic node, default `1.0`; `0` reacts at first sight): a tracker can emit ids that live for a fraction of a second, and without the filter each one would create topics and an Orion entity for a person that was never there. On a test clip with two people walking, it cut the bodies created in 40 s from 21 to 10. The fixture's bodies therefore appear one second after launch. Upstream `hri_body_detect` follows several people at once, each under its own random id (the JOiiNT fork this project used before forced every track to `default`, so only one person could be followed). Its ids are not stable: on short test clips the tracker lost and re-created a person every few seconds, so in a real shift expect a new entity whenever someone leaves the view and returns. The test fixture can simulate several people (`body_ids` below).
 
-**One person at a time (`single_body`, default).** Because those ids change, one operator in front of the camera would otherwise leave a trail of Orion entities and CrateDB `entity_id`s. `body_selector` ([body_selector_node.py](components/arise_ergo_core/arise_ergo_core/body_selector_node.py)) reads `/humans/bodies/tracked` and publishes on `/humans/bodies/selected` a list with at most one id: the body nearest to the camera (distance of `body_<id>` from `reference_frame`, default `camera_link`). It keeps that body for as long as it stays tracked, and picks again only when it has been gone for more than `switch_timeout` seconds (default 2); a choice is made once the candidates have been there for `settle_time` (0.5 s), so their tf frames have arrived. The ergonomic nodes take their ids from the `tracked_topic` parameter, and `orion_bridge` has `entity_name`: `arise_ergo.launch.py` sets them to `/humans/bodies/selected` and `operator`. The upstream detector is not touched. A second person in view is ignored unless they are nearer than the one followed when it is lost; with `single_body:=false` every tracked id gets its own topics and entity, as before.
+**One person at a time (`single_body`, default).** Because those ids change, one operator in front of the camera would otherwise leave a trail of Orion entities and CrateDB `entity_id`s. `body_selector` ([body_selector_node.py](components/arise_ergo_core/arise_ergo_core/arise_ergo_core/body_selector_node.py)) reads `/humans/bodies/tracked` and publishes on `/humans/bodies/selected` a list with at most one id: the body nearest to the camera (distance of `body_<id>` from `reference_frame`, default `camera_link`). It keeps that body for as long as it stays tracked, and picks again only when it has been gone for more than `switch_timeout` seconds (default 2); a choice is made once the candidates have been there for `settle_time` (0.5 s), so their tf frames have arrived. The ergonomic nodes take their ids from the `tracked_topic` parameter, and `orion_bridge` has `entity_name`: `arise_ergo.launch.py` sets them to `/humans/bodies/selected` and `operator`. The upstream detector is not touched. A second person in view is ignored unless they are nearer than the one followed when it is lost; with `single_body:=false` every tracked id gets its own topics and entity, as before.
 
 `orion_bridge` also subscribes to `rula_score`, `reba_score` and `ergo_alert` of every body, to mirror them into Orion-LD next to the angles. Body ids are transient tracks. Moving the topics to the person namespace (`/humans/persons/<person_id>/`, stable identity across a shift) would require a person manager such as `hri_person_manager` in the pipeline.
 

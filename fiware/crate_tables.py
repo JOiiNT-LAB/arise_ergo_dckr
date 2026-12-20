@@ -19,7 +19,7 @@ Python standard library only.
 import os
 
 MSG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "components",
-                       "arise_ergo_msgs", "msg")
+                       "arise_ergo_core", "arise_ergo_msgs", "msg")
 
 # ROS field type -> (CrateDB type, QuantumLeap NGSI type)
 SCALARS = {
