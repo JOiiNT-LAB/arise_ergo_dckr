@@ -132,8 +132,8 @@ def generate_launch_description():
 
     # human_ros4hri.rviz instead of the human_description one: that file is written for
     # the single id `default` (frames *_default, Fixed Frame body_default) and shows
-    # nothing with real ids. This one uses only standard displays (hri_rviz has no Jazzy
-    # binary): the camera image and TF, which shows the frames of every tracked body.
+    # nothing with real ids. This one has hri_rviz's displays (camera image with the 2D
+    # skeletons, 3D skeletons, frames of the people) and TF, for every tracked body.
     rviz = Node(
         package='rviz2',
         executable='rviz2',

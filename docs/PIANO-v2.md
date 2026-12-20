@@ -10,8 +10,9 @@ lavora in **`~/Projects/arise_ergo_v2`** (questa cartella). Piano di partenza:
 code ~/Projects/arise_ergo_v2
 ```
 
-Nella nuova sessione di Claude Code: *"leggi docs/PIANO-v2.md e continua"*. Fatti i punti 1, 2 e
-5bis (DDS Enabler); il prossimo è il 3 (webcam), poi le prove del 5bis.
+Nella nuova sessione di Claude Code: *"leggi docs/PIANO-v2.md e continua"*. Fatti i punti 1, 2, 3
+(webcam) e 5bis (DDS Enabler); i prossimi sono le altre prove del 5bis (corsa lunga, Orion
+riavviato, Ergo + ARISE v2 sul dominio 50).
 
 ## Regole che valgono sempre
 
@@ -46,7 +47,8 @@ Docker (tutto fermo): immagine `arise_ergo_v2:jazzy` (container `arise_ergo_v2`)
   tenant `arise_ergo` (schema CrateDB `mtarise_ergo`), registrato da `fiware/register.py`;
   `hri_face_detect` tolto.
 - **Fase 2, Jazzy**: `Dockerfile.jazzy` (Vulcanexus jazzy 4.5.0), mediapipe 0.10.35; `hri_msgs`,
-  `human_description` da apt; `hri_rviz` tolto. 161 test, confronto col corpo finto uguale alla v1.
+  `human_description` da apt; `hri_rviz` tolto e poi rimesso il 2026-12-20 (submodule
+  `libhri` 2.10.1 e `hri_rviz` 2.3.0, compilati dai sorgenti). 161 test, confronto col corpo finto uguale alla v1.
 - **Fase 3, DDS Enabler**: funziona su Jazzy **solo con l'ambiente Vulcanexus**
   (`/opt/vulcanexus/jazzy/setup.bash`, ora usato da immagine e script). `orion_bridge` resta il
   default perché il modulo DDS mappa un topic fisso su un'entità con un attributo annidato.
@@ -75,9 +77,12 @@ Dettagli e numeri: [validation-v2.md](validation-v2.md).
    ```
    Se cambia la lettura tf, il riferimento non è più la v1 alla lettera: aggiornare il criterio in
    `validation-v2.md` (stessi punteggi per postura, nessun campione di transizione).
-3. **Prova con una persona vera**, webcam (`v4l2_camera` + `use_camera:=false use_depth:=false`,
-   comandi in `validation-v2.md`, fase 2): vedere che la catena arriva fino a Grafana. I numeri
-   possono differire dalla v1 (niente profondità).
+3. **Prova con una persona vera**, webcam: **fatta il 2026-12-20**
+   (`validation/webcam_run.sh`, `use_dds_enabler:=true`). Corsa `v2e-webcam3` (seduto alla
+   scrivania): un solo corpo per tutta la corsa, 1074 campioni, tutti i pannelli Grafana con dati
+   da entrambe le sorgenti. Busto e collo non misurati (niente profondità). Corretti lungo la
+   strada: frame della webcam non collegato a `camera_link`; `ergodata_calculator` ripubblicava
+   l'ultima posa quando il rilevatore perdeva la persona.
 4. **Pubblicazione su GitHub**, solo con l'ok dell'utente, in quest'ordine:
    1. creare `JOiiNT-LAB/arise_ergo_msgs` e `JOiiNT-LAB/arise_fiware` (chiedere se privati);
    2. rinominare `arise_ergo_dckr` → `arise_ergo` e `ergo_pkg_py` → `arise_ergo_core` (i vecchi URL

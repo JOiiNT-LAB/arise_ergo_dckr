@@ -5,8 +5,9 @@
 # ARISE Ergo v1 (Humble) is tag v1.0.0.
 #
 # Third-party ROS packages come from apt (ros-jazzy-*) wherever they are released. Built from the
-# workspace: arise_ergo_core, arise_ergo_msgs and hri_body_detect (no Jazzy binary; upstream 3.4.1).
-# hri_rviz is not in v2: neither it nor libhri has a Jazzy binary.
+# workspace (no Jazzy binary; upstream humble-devel tags, unchanged): hri_body_detect 3.4.1,
+# libhri 2.10.1 and hri_rviz 2.3.0 (RViz displays of the detected people); and ours,
+# arise_ergo_core and arise_ergo_msgs.
 #
 # Same base as ARISE v2 (Dockerfile.jazzy there), pinned by digest (the tag moves): to upgrade,
 # `docker buildx imagetools inspect eprosima/vulcanexus:jazzy-desktop-<version>`.
@@ -40,6 +41,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-jazzy-vision-opencv ros-jazzy-image-transport ros-jazzy-xacro \
     ros-jazzy-robot-state-publisher ros-jazzy-joint-state-publisher-gui \
     ros-jazzy-launch-param-builder \
+    ros-jazzy-magic-enum \
     && rm -rf /var/lib/apt/lists/*
 
 # ============================================================

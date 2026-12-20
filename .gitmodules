@@ -1,6 +1,7 @@
 # ARISE Ergo v2 (Jazzy). hri_msgs, human_description, launch_pal and realsense2_camera come
-# from apt (ros-jazzy-*, Dockerfile.jazzy); hri_rviz and hri_face_detect are not in v2.
-# hri_body_detect has no Jazzy release and no Jazzy branch: tag 3.4.1, built from source.
+# from apt (ros-jazzy-*, Dockerfile.jazzy); hri_face_detect is not in v2.
+# hri_body_detect, libhri and hri_rviz have no Jazzy release: built from source at a tag of
+# humble-devel (hri_body_detect 3.4.1, libhri 2.10.1, hri_rviz 2.3.0), they build unchanged.
 [submodule "components/hri_body_detect"]
 	path = components/hri_body_detect
 	url = https://github.com/ros4hri/hri_body_detect.git
@@ -12,3 +13,11 @@
 [submodule "components/arise_ergo_msgs"]
 	path = components/arise_ergo_msgs
 	url = https://github.com/JOiiNT-LAB/arise_ergo_msgs.git
+[submodule "components/libhri"]
+	path = components/libhri
+	url = https://github.com/ros4hri/libhri.git
+	branch = humble-devel
+[submodule "components/hri_rviz"]
+	path = components/hri_rviz
+	url = https://github.com/ros4hri/hri_rviz.git
+	branch = humble-devel
