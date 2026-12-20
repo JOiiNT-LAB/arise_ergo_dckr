@@ -108,6 +108,19 @@ MediaPipe loads its models (EGL, XNNPACK on CPU), frames arrive at ~12.5 Hz, no 
 in front of the camera (`/humans/bodies/tracked` empty), so the chain on a real body is **not yet
 seen**.
 
+Webcam with a person, 2026-12-20 ([validation/webcam_run.sh](../validation/webcam_run.sh),
+`use_dds_enabler:=true`):
+
+- `v4l2_camera`'s frame is `camera`, not connected to `camera_link` (which the RealSense driver
+  publishes): `body_selector` never had a distance and followed nobody, nothing reached
+  `ergo_data`. The script now publishes a static `camera_link -> camera` (optical orientation).
+- With it the chain works up to Orion-LD (both entities) and CrateDB (both tables); trunk and neck
+  are not measured (no depth). The detector lost the person and gave a new id every 20-30 s
+  (person not fully in the frame), each time ~4 s without data (`body_min_age:=4.0`).
+- Before losing a body, `ergodata_calculator` republished the last tf pose for 4-5 s as new
+  samples. Fixed (`arise_ergo_core` `496f691`): a sample whose stamp did not change is not
+  published. Fake body `v2f-run1` vs `v1-run1`: **MATCH**, 161 tests.
+
 **Not verified: the RealSense.** Not available here. To check before using v2 at work: the
 RealSense run with `use_depth:=true`, the posture reference, and the scores on a real person.
 
