@@ -1,0 +1,37 @@
+[INFO] [1797788183.376685510] [v4l2_camera]: Driver: uvcvideo
+[INFO] [1797788183.376746415] [v4l2_camera]: Version: 458766
+[INFO] [1797788183.376749821] [v4l2_camera]: Device: FHD Camera: FHD Camera
+[INFO] [1797788183.376751644] [v4l2_camera]: Location: usb-0000:6b:00.0-1
+[INFO] [1797788183.376753157] [v4l2_camera]: Capabilities:
+[INFO] [1797788183.376754730] [v4l2_camera]:   Read/write: NO
+[INFO] [1797788183.376756233] [v4l2_camera]:   Streaming: YES
+[INFO] [1797788183.376759559] [v4l2_camera]: Current pixel format: YUYV @ 640x480
+[INFO] [1797788183.497290828] [v4l2_camera]: Available pixel formats: 
+[INFO] [1797788183.497345240] [v4l2_camera]:   MJPG - Motion-JPEG
+[INFO] [1797788183.497348015] [v4l2_camera]:   YUYV - YUYV 4:2:2
+[INFO] [1797788183.497350209] [v4l2_camera]: Available controls: 
+[INFO] [1797788183.497494130] [v4l2_camera]:   Brightness (1) = 128
+[INFO] [1797788183.497619065] [v4l2_camera]:   Contrast (1) = 32
+[INFO] [1797788183.497742828] [v4l2_camera]:   Saturation (1) = 64
+[INFO] [1797788183.497867362] [v4l2_camera]:   Hue (1) = 0
+[INFO] [1797788183.497992377] [v4l2_camera]:   White Balance, Automatic (2) = 1
+[INFO] [1797788183.498117683] [v4l2_camera]:   Gamma (1) = 120
+[INFO] [1797788183.498243179] [v4l2_camera]:   Power Line Frequency (3) = 1
+[INFO] [1797788183.498708344] [v4l2_camera]:   White Balance Temperature (1) = 4600 [inactive]
+[INFO] [1797788183.498787684] [v4l2_camera]:   Sharpness (1) = 3
+[INFO] [1797788183.498872293] [v4l2_camera]:   Backlight Compensation (1) = 1
+[INFO] [1797788183.498995234] [v4l2_camera]:   Region of Interest Auto Ctrls (8) = 0
+[ERROR] [1797788183.499083991] [v4l2_camera]: Failed getting value for control 10092545: Permission denied (13); returning 0!
+[INFO] [1797788183.499105041] [v4l2_camera]:   Camera Controls (6) = 0
+[INFO] [1797788183.499243050] [v4l2_camera]:   Auto Exposure (3) = 3
+[INFO] [1797788183.499580866] [v4l2_camera]:   Exposure Time, Absolute (1) = 166 [inactive]
+[INFO] [1797788183.499664263] [v4l2_camera]:   Exposure, Dynamic Framerate (2) = 0
+[INFO] [1797788183.500080967] [v4l2_camera]:   Privacy (2) = 0
+[WARN] [1797788183.500755436] [v4l2_camera]: Control type not currently supported: 8, for control: Region of Interest Auto Ctrls
+[WARN] [1797788183.500766417] [v4l2_camera]: Control type not currently supported: 6, for control: Camera Controls
+[INFO] [1797788183.504473291] [v4l2_camera]: Starting camera
+[WARN] [1797788183.666387868] [v4l2_camera]: Image encoding not the same as requested output, performing possibly slow conversion: yuv422_yuy2 => rgb8
+[INFO] [1797788183.667784596] [v4l2_camera]: using default calibration URL
+[INFO] [1797788183.667801056] [v4l2_camera]: camera calibration URL: file:///home/ros_user/.ros/camera_info/fhd_camera:_fhd_camera.yaml
+[ERROR] [1797788183.667841082] [camera_calibration_parsers]: Unable to open camera calibration file [/home/ros_user/.ros/camera_info/fhd_camera:_fhd_camera.yaml]
+[WARN] [1797788183.667853746] [v4l2_camera]: Camera calibration file /home/ros_user/.ros/camera_info/fhd_camera:_fhd_camera.yaml not found

@@ -1,0 +1,67 @@
+
+Files:             run_bag_0.db3
+Bag size:          2.0 MiB
+Storage id:        sqlite3
+ROS Distro:        jazzy
+Duration:          117.971324865s
+Start:             Dec 20 2026 18:24:49.724449498 (1797787489.724449498)
+End:               Dec 20 2026 18:26:47.695774363 (1797787607.695774363)
+Messages:          10636
+Topic information: Topic: /humans/bodies/axhql/gesture | Type: hri_msgs/msg/Gesture | Count: 33 | Serialization Format: cdr
+                   Topic: /humans/bodies/axhql/joint_states | Type: sensor_msgs/msg/JointState | Count: 33 | Serialization Format: cdr
+                   Topic: /humans/bodies/axhql/position | Type: geometry_msgs/msg/PointStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/axhql/roi | Type: hri_msgs/msg/NormalizedRegionOfInterest2D | Count: 33 | Serialization Format: cdr
+                   Topic: /humans/bodies/axhql/skeleton2d | Type: hri_msgs/msg/Skeleton2D | Count: 33 | Serialization Format: cdr
+                   Topic: /humans/bodies/axhql/urdf | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/axhql/velocity | Type: geometry_msgs/msg/TwistStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/bkzac/ergo_alert | Type: arise_ergo_msgs/msg/ErgoAlert | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/bkzac/ergo_data | Type: arise_ergo_msgs/msg/ErgoData | Count: 247 | Serialization Format: cdr
+                   Topic: /humans/bodies/bkzac/gesture | Type: hri_msgs/msg/Gesture | Count: 539 | Serialization Format: cdr
+                   Topic: /humans/bodies/bkzac/joint_states | Type: sensor_msgs/msg/JointState | Count: 539 | Serialization Format: cdr
+                   Topic: /humans/bodies/bkzac/position | Type: geometry_msgs/msg/PointStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/bkzac/reba_score | Type: arise_ergo_msgs/msg/RebaScore | Count: 247 | Serialization Format: cdr
+                   Topic: /humans/bodies/bkzac/roi | Type: hri_msgs/msg/NormalizedRegionOfInterest2D | Count: 539 | Serialization Format: cdr
+                   Topic: /humans/bodies/bkzac/rula_score | Type: arise_ergo_msgs/msg/RULAScore | Count: 247 | Serialization Format: cdr
+                   Topic: /humans/bodies/bkzac/skeleton2d | Type: hri_msgs/msg/Skeleton2D | Count: 539 | Serialization Format: cdr
+                   Topic: /humans/bodies/bkzac/urdf | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/bkzac/velocity | Type: geometry_msgs/msg/TwistStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/cimyr/ergo_alert | Type: arise_ergo_msgs/msg/ErgoAlert | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/cimyr/ergo_data | Type: arise_ergo_msgs/msg/ErgoData | Count: 208 | Serialization Format: cdr
+                   Topic: /humans/bodies/cimyr/gesture | Type: hri_msgs/msg/Gesture | Count: 362 | Serialization Format: cdr
+                   Topic: /humans/bodies/cimyr/joint_states | Type: sensor_msgs/msg/JointState | Count: 362 | Serialization Format: cdr
+                   Topic: /humans/bodies/cimyr/position | Type: geometry_msgs/msg/PointStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/cimyr/reba_score | Type: arise_ergo_msgs/msg/RebaScore | Count: 208 | Serialization Format: cdr
+                   Topic: /humans/bodies/cimyr/roi | Type: hri_msgs/msg/NormalizedRegionOfInterest2D | Count: 362 | Serialization Format: cdr
+                   Topic: /humans/bodies/cimyr/rula_score | Type: arise_ergo_msgs/msg/RULAScore | Count: 208 | Serialization Format: cdr
+                   Topic: /humans/bodies/cimyr/skeleton2d | Type: hri_msgs/msg/Skeleton2D | Count: 362 | Serialization Format: cdr
+                   Topic: /humans/bodies/cimyr/urdf | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/cimyr/velocity | Type: geometry_msgs/msg/TwistStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/duxbn/ergo_alert | Type: arise_ergo_msgs/msg/ErgoAlert | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/duxbn/ergo_data | Type: arise_ergo_msgs/msg/ErgoData | Count: 34 | Serialization Format: cdr
+                   Topic: /humans/bodies/duxbn/gesture | Type: hri_msgs/msg/Gesture | Count: 80 | Serialization Format: cdr
+                   Topic: /humans/bodies/duxbn/joint_states | Type: sensor_msgs/msg/JointState | Count: 80 | Serialization Format: cdr
+                   Topic: /humans/bodies/duxbn/position | Type: geometry_msgs/msg/PointStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/duxbn/reba_score | Type: arise_ergo_msgs/msg/RebaScore | Count: 34 | Serialization Format: cdr
+                   Topic: /humans/bodies/duxbn/roi | Type: hri_msgs/msg/NormalizedRegionOfInterest2D | Count: 80 | Serialization Format: cdr
+                   Topic: /humans/bodies/duxbn/rula_score | Type: arise_ergo_msgs/msg/RULAScore | Count: 34 | Serialization Format: cdr
+                   Topic: /humans/bodies/duxbn/skeleton2d | Type: hri_msgs/msg/Skeleton2D | Count: 80 | Serialization Format: cdr
+                   Topic: /humans/bodies/duxbn/urdf | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/duxbn/velocity | Type: geometry_msgs/msg/TwistStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/jxtlr/gesture | Type: hri_msgs/msg/Gesture | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/jxtlr/joint_states | Type: sensor_msgs/msg/JointState | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/jxtlr/position | Type: geometry_msgs/msg/PointStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/jxtlr/roi | Type: hri_msgs/msg/NormalizedRegionOfInterest2D | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/jxtlr/skeleton2d | Type: hri_msgs/msg/Skeleton2D | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/jxtlr/urdf | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/jxtlr/velocity | Type: geometry_msgs/msg/TwistStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/lfauy/gesture | Type: hri_msgs/msg/Gesture | Count: 37 | Serialization Format: cdr
+                   Topic: /humans/bodies/lfauy/joint_states | Type: sensor_msgs/msg/JointState | Count: 37 | Serialization Format: cdr
+                   Topic: /humans/bodies/lfauy/position | Type: geometry_msgs/msg/PointStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/lfauy/roi | Type: hri_msgs/msg/NormalizedRegionOfInterest2D | Count: 37 | Serialization Format: cdr
+                   Topic: /humans/bodies/lfauy/skeleton2d | Type: hri_msgs/msg/Skeleton2D | Count: 37 | Serialization Format: cdr
+                   Topic: /humans/bodies/lfauy/urdf | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/lfauy/velocity | Type: geometry_msgs/msg/TwistStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/selected | Type: hri_msgs/msg/IdsList | Count: 2476 | Serialization Format: cdr
+                   Topic: /humans/bodies/tracked | Type: hri_msgs/msg/IdsList | Count: 2476 | Serialization Format: cdr
+Service:           0
+Service information: 

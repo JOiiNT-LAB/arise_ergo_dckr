@@ -6,6 +6,8 @@
 	path = components/hri_body_detect
 	url = https://github.com/ros4hri/hri_body_detect.git
 	branch = humble-devel
+	# __pycache__ from running the package is not a change of the submodule
+	ignore = untracked
 [submodule "components/ergo_pkg_py"]
 	path = components/arise_ergo_core
 	url = https://github.com/JOiiNT-LAB/arise_ergo_core.git

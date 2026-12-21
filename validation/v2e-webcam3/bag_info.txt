@@ -1,0 +1,24 @@
+
+Files:             run_bag_0.db3
+Bag size:          3.7 MiB
+Storage id:        sqlite3
+ROS Distro:        jazzy
+Duration:          118.782302014s
+Start:             Dec 20 2026 18:36:29.709775353 (1797788189.709775353)
+End:               Dec 20 2026 18:38:28.492077367 (1797788308.492077367)
+Messages:          18158
+Topic information: Topic: /humans/bodies/hlcjv/ergo_alert | Type: arise_ergo_msgs/msg/ErgoAlert | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/hlcjv/ergo_data | Type: arise_ergo_msgs/msg/ErgoData | Count: 1074 | Serialization Format: cdr
+                   Topic: /humans/bodies/hlcjv/gesture | Type: hri_msgs/msg/Gesture | Count: 2479 | Serialization Format: cdr
+                   Topic: /humans/bodies/hlcjv/joint_states | Type: sensor_msgs/msg/JointState | Count: 2479 | Serialization Format: cdr
+                   Topic: /humans/bodies/hlcjv/position | Type: geometry_msgs/msg/PointStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/hlcjv/reba_score | Type: arise_ergo_msgs/msg/RebaScore | Count: 1074 | Serialization Format: cdr
+                   Topic: /humans/bodies/hlcjv/roi | Type: hri_msgs/msg/NormalizedRegionOfInterest2D | Count: 2479 | Serialization Format: cdr
+                   Topic: /humans/bodies/hlcjv/rula_score | Type: arise_ergo_msgs/msg/RULAScore | Count: 1074 | Serialization Format: cdr
+                   Topic: /humans/bodies/hlcjv/skeleton2d | Type: hri_msgs/msg/Skeleton2D | Count: 2479 | Serialization Format: cdr
+                   Topic: /humans/bodies/hlcjv/urdf | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+                   Topic: /humans/bodies/hlcjv/velocity | Type: geometry_msgs/msg/TwistStamped | Count: 0 | Serialization Format: cdr
+                   Topic: /humans/bodies/selected | Type: hri_msgs/msg/IdsList | Count: 2509 | Serialization Format: cdr
+                   Topic: /humans/bodies/tracked | Type: hri_msgs/msg/IdsList | Count: 2509 | Serialization Format: cdr
+Service:           0
+Service information: 
