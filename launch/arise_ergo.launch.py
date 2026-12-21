@@ -64,7 +64,7 @@ def generate_launch_description():
         'use_robot_reaction',
         default_value='false',
         description='Start ergo_robot_reaction: WARNING slows the ARISE arm, CRITICAL stops it, '
-                    'notices on /arise_ergo/robot_notice (run on the ARISE ROS_DOMAIN_ID)')
+                    'notices on /operator_notice (run on the ARISE ROS_DOMAIN_ID)')
 
     body_min_age = DeclareLaunchArgument(
         'body_min_age',
