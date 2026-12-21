@@ -1,6 +1,6 @@
 # ARISE Ergo v2: stato e piano per continuare
 
-Aggiornato il 2026-12-19 (seconda sessione, in questa cartella). Da qui in avanti si
+Aggiornato il 2026-12-21. Da qui in avanti si
 lavora in **`~/Projects/arise_ergo_v2`** (questa cartella). Piano di partenza:
 `~/.claude/plans/sharded-riding-sedgewick.md`.
 
@@ -28,13 +28,15 @@ riavviato, Ergo + ARISE v2 sul dominio 50).
 
 ## Dove sta cosa
 
-| Cartella | Repo (futuro nome GitHub) | Branch | Stato |
+Stato su GitHub controllato il 2026-12-21; tutti i repo sono pubblici.
+
+| Cartella | Repo GitHub (`JOiiNT-LAB/…`) | Branch | Stato |
 |---|---|---|---|
-| `~/Projects/arise_ergo_v2` | `arise_ergo` (oggi `arise_ergo_dckr`) | `arise-v2` | solo locale |
-| `components/arise_ergo_core` | `arise_ergo_core` (oggi `ergo_pkg_py`) | `arise-v2` | solo locale |
-| `components/arise_ergo_core/arise_ergo_msgs` | dentro `arise_ergo_core` (2026-12-20) | `arise-v2` | solo locale |
+| `~/Projects/arise_ergo_v2` | `arise_ergo_dckr` (rinomina in `arise_ergo` ancora da fare) | `arise-v2` | pushato, allineato |
+| `components/arise_ergo_core` | `arise_ergo_core` (rinominato da `ergo_pkg_py`, il vecchio URL rimanda qui) | `arise-v2` | pushato, allineato; default branch `arise-v2` |
+| `components/arise_ergo_core/arise_ergo_msgs` | dentro `arise_ergo_core` (2026-12-20) | `arise-v2` | pushato col core |
 | `components/hri_body_detect` | `ros4hri/hri_body_detect` | tag 3.4.1 | upstream, invariato |
-| `~/Projects/arise_fiware` | `arise_fiware` (nuovo, condiviso con ARISE v2) | `main` | solo locale, repo da creare, nessun remote |
+| `~/Projects/arise_fiware` | `arise_fiware` (condiviso con ARISE v2) | `main` | pushato, allineato |
 
 Docker (tutto fermo): immagine `arise_ergo_v2:jazzy` (container `arise_ergo_v2`), stack
 `arise_fiware` (container `fiware_*`, volumi `arise_fiware_*`), baseline v1 (`v1b_*`, immagini
@@ -84,15 +86,21 @@ Dettagli e numeri: [validation-v2.md](validation-v2.md).
    da entrambe le sorgenti. Busto e collo non misurati (niente profondità). Corretti lungo la
    strada: frame della webcam non collegato a `camera_link`; `ergodata_calculator` ripubblicava
    l'ultima posa quando il rilevatore perdeva la persona.
-4. **Pubblicazione su GitHub**, solo con l'ok dell'utente, in quest'ordine:
-   1. creare `JOiiNT-LAB/arise_fiware` (chiedere se privato); `arise_ergo_msgs` sta dentro il repo core, come gli `_msgs` degli altri moduli ARISE;
-   2. rinominare `arise_ergo_dckr` → `arise_ergo` e `ergo_pkg_py` → `arise_ergo_core` (i vecchi URL
-      restano validi grazie al redirect, la cartella v1 continua a funzionare);
-   3. aggiornare i remote locali (`git remote set-url origin …` in core e integratore, `git remote
-      add origin …` in `arise_fiware`);
-   4. push dei branch `arise-v2` (integratore, core) e `main` (fiware), poi tag
-      `v2.0.0-alpha` (fase 1) e `v2.0.0-beta` (Jazzy) con la nota "RealSense non verificata";
-   5. controllare che `git clone --recurse-submodules -b arise-v2 …/arise_ergo.git` funzioni da zero.
+4. **Pubblicazione su GitHub**, solo con l'ok dell'utente. Stato al 2026-12-21:
+   1. fatto: `JOiiNT-LAB/arise_fiware` creato (pubblico), `main` pushato; `arise_ergo_msgs` sta
+      dentro il repo core, come gli `_msgs` degli altri moduli ARISE;
+   2. fatto a metà: `ergo_pkg_py` → `arise_ergo_core` rinominato. **Da fare**: `arise_ergo_dckr` →
+      `arise_ergo` (il vecchio URL resterà valido grazie al redirect, la cartella v1 continuerà a
+      funzionare);
+   3. fatto per core e fiware (remote già sui nomi nuovi). Dopo la rinomina dell'integratore:
+      `git remote set-url origin https://github.com/JOiiNT-LAB/arise_ergo.git` qui e in
+      `~/Projects/arise_ergo_dckr`;
+   4. fatto: push dei branch `arise-v2` (integratore, core) e `main` (fiware). **Da fare**: i tag
+      `v2.0.0-alpha` (fase 1) e `v2.0.0-beta` (Jazzy), con la nota "RealSense non verificata";
+      oggi ci sono solo `v1.0.0`/`v1.0.1` (integratore) e `v1.0.0` (core);
+   5. fatto il 2026-12-21 sul nome attuale: `git clone --recurse-submodules -b arise-v2
+      https://github.com/JOiiNT-LAB/arise_ergo_dckr.git` funziona da zero, con tutti e quattro i
+      submodule. Da ripetere con `…/arise_ergo.git` dopo la rinomina.
 5. **Prima di usare la v2 al lavoro**: prova con la RealSense (`use_depth:=true`), riferimento di
    postura (`launch/posture_reference.json`), punteggi su una persona vera. Poi si può passare il
    lavoro quotidiano da `arise_ergo_dckr` a questa cartella.
