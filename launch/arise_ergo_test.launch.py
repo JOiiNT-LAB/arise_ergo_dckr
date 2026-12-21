@@ -74,6 +74,12 @@ def generate_launch_description():
         output='screen',
         condition=IfCondition(LaunchConfiguration('single_body')))
 
+    out_of_view = DeclareLaunchArgument(
+        'out_of_view',
+        default_value='0.0',
+        description='Seconds the synthetic bodies leave the view after each posture '
+                    'cycle (0 = never), to exercise the out-of-view marking')
+
     min_age_params = [{
         'body_min_age': ParameterValue(LaunchConfiguration('body_min_age'), value_type=float),
         'tracked_topic': ParameterValue(
@@ -82,7 +88,8 @@ def generate_launch_description():
 
     fake_body = ExecuteProcess(
         cmd=['python3', os.path.join(THIS_DIR, 'fake_body_publisher.py'),
-             '--ros-args', '-p', ['body_ids:=', LaunchConfiguration('body_ids')]],
+             '--ros-args', '-p', ['body_ids:=', LaunchConfiguration('body_ids')],
+             '-p', ['out_of_view:=', LaunchConfiguration('out_of_view')]],
         name='fake_body_publisher',
         output='screen')
 
@@ -101,7 +108,8 @@ def generate_launch_description():
         package='arise_ergo_core',
         executable='ergodata_calculator',
         name='ergodata_calculator',
-        parameters=min_age_params,
+        # The fixture's tf skeleton is the posture itself: every angle is valid.
+        parameters=min_age_params + [{'posture_from_tf': True}],
         output='screen')
 
     rula_calculator = Node(
@@ -162,6 +170,7 @@ def generate_launch_description():
         body_ids,
         body_min_age,
         single_body,
+        out_of_view,
         fake_body,
         body_selector,
         rviz,

@@ -12,6 +12,11 @@ The `body_ids` parameter (default ["default"], the id hri_body_detect uses)
 simulates several people; each one starts its posture cycle one posture later
 than the previous, so their scores differ at any given time.
 
+The `out_of_view` parameter (s, default 0 = never) makes every body leave the
+view after each posture cycle for that long: no id on /humans/bodies/tracked and
+no tf, as when the detector loses a person. The ergonomic nodes then drop the
+body and the bridges mark it out of view.
+
 Frame convention (REP-155): body_<body_id> has its origin at the mid point of
 the hips, X forward (out of the body), Y left, Z up; it is parented to the
 camera frame (`camera_link`, as hri_body_detect parents it to the camera), 2.5 m
@@ -148,12 +153,15 @@ class FakeBodyPublisher(Node):
         self.declare_parameter('sway_period', 2.0)
         self.declare_parameter('body_ids', ['default'])
         self.declare_parameter('camera_frame', 'camera_link')
+        self.declare_parameter('out_of_view', 0.0)
 
         self.rate = self.get_parameter('rate').value
         self.posture_duration = self.get_parameter('posture_duration').value
         self.sway_period = self.get_parameter('sway_period').value
         self.body_ids = list(self.get_parameter('body_ids').value)
         self.camera_frame = self.get_parameter('camera_frame').value
+        self.out_of_view = float(self.get_parameter('out_of_view').value)
+        self.in_view = True
 
         self.broadcaster = TransformBroadcaster(self)
         self.tracked_pub = self.create_publisher(IdsList, '/humans/bodies/tracked', 1)
@@ -170,13 +178,24 @@ class FakeBodyPublisher(Node):
         elapsed = (self.get_clock().now() - self.start).nanoseconds / 1e9
         stamp = self.get_clock().now().to_msg()
 
+        # A cycle: every posture, then out_of_view seconds with nobody in view.
+        postures_time = len(POSTURES) * self.posture_duration
+        phase = elapsed % (postures_time + self.out_of_view)
+        in_view = phase < postures_time
+        if in_view != self.in_view:
+            self.in_view = in_view
+            self.get_logger().info(
+                f"Bodies {'back in view' if in_view else f'out of view for {self.out_of_view:.0f}s'}")
+
         tracked = IdsList()
         tracked.header.stamp = stamp
-        tracked.ids = self.body_ids
+        tracked.ids = self.body_ids if in_view else []
         self.tracked_pub.publish(tracked)
+        if not in_view:
+            return
 
         for offset, body_id in enumerate(self.body_ids):
-            index = (int(elapsed / self.posture_duration) + offset) % len(POSTURES)
+            index = (int(phase / self.posture_duration) + offset) % len(POSTURES)
             name, trunk_flex, trunk_twist, arm_flex, elbow_flex, sway_amp = POSTURES[index]
 
             if name != self.current_posture.get(body_id):

@@ -257,3 +257,14 @@ a seventh posture, `bent 70deg twisted reaching` (RULA 6, REBA 6), so test mode 
 Fake body `v2g-run1` (90 s, domain 77, `use_orion:=false`): alerts OK(2) → WARNING(5) →
 CRITICAL(6) → OK(4), twice; 169 tests. Runs recorded before this have six postures, so they no
 longer compare 1:1 with new ones.
+
+## Validity flags and out of view (2026-12-21)
+
+`ErgoData` has `trunk_valid`, `neck_valid`, `left_arm_valid`, `right_arm_valid` and `in_view`.
+Test (`./start.sh --test single_body:=true use_dds_enabler:=true out_of_view:=8.0`, domain 77,
+130 s): both tables have only valid in-view samples (1537 in `etergodata`, 1547 in
+`ergorecord_flat`) and one `in_view = false` row per exit (3 in both, ~4 s after the body left:
+2 s tracker timeout). With `posture_from_tf` false (camera mode) and no depth, every flag is false
+and `in_view` true. `register.py` adds the new columns to existing tables (tried on an old-schema
+tenant: 5 + 5 columns, idempotent). Grafana: 19/19 panels with data on both sources; *Time at
+RULA >= 5* counts only valid samples. 175 tests.

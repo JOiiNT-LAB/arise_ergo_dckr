@@ -9,7 +9,8 @@ dashboards read the CrateDB schema mt<tenant>: change them together with --tenan
 Idempotent, run at every start:
   * the CrateDB tables of the tenant are created, typed from the message files, before
     QuantumLeap would create them with integer angles (see crate_tables.py); an existing
-    table with integer angles is reported;
+    table with integer angles is reported, and one created before a message field was
+    added gets the new column (history kept);
   * each fiware/subscriptions/*.json is created in Orion-LD in the tenant, each
     fiware/subscriptions/dds/*.json in the default tenant (the DDS Enabler has no tenant:
     its entities are there, and QuantumLeap still gets fiware-service from receiverInfo);
@@ -99,11 +100,32 @@ def register_tables(crate, tenant):
                           f"Drop the table to recreate it (its history is lost)", file=sys.stderr)
                 else:
                     print(f"table {table}: exists")
+                add_missing_columns(crate, table, types, attrs)
         sql(crate, crate_tables.flat_view(tenant))
         return True
     except RuntimeError as e:
         print(e, file=sys.stderr)
         return False
+
+
+def add_missing_columns(crate, table, types, attrs):
+    """Adds to an existing table the columns of message fields added since it was
+    created (e.g. the ErgoData validity flags), so its history is kept. QuantumLeap
+    reads the columns from its metadata row: the new flat ones are added there too."""
+    missing = [(c, t) for c, t in crate_tables.leaf_columns(table) if c not in types]
+    for column, ctype in missing:
+        sql(crate, crate_tables.add_column(table, column, ctype))
+    flat = [c for c, _ in missing if "[" not in c]
+    if flat:
+        rows = sql(crate, 'SELECT entity_attrs FROM "doc"."md_ets_metadata" '
+                          'WHERE table_name = ?', [table])
+        merged = dict(rows[0][0] if rows else {}, **{c: attrs[c] for c in flat})
+        sql(crate, 'DELETE FROM "doc"."md_ets_metadata" WHERE table_name = ?', [table])
+        sql(crate, 'INSERT INTO "doc"."md_ets_metadata" (table_name, entity_attrs) '
+                   'VALUES (?, ?)', [table, merged])
+        sql(crate, 'REFRESH TABLE "doc"."md_ets_metadata"')
+    if missing:
+        print(f"table {table}: added {len(missing)} columns ({', '.join(c for c, _ in missing)})")
 
 
 def register_subscriptions(orion, tenant):

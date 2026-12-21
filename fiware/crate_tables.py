@@ -28,6 +28,7 @@ SCALARS = {
     "int32": ("INTEGER", "Integer"),
     "int64": ("BIGINT", "Integer"),
     "string": ("TEXT", "Text"),
+    "bool": ("BOOLEAN", "Boolean"),
 }
 HEADER = 'OBJECT(DYNAMIC) AS ("frame_id" TEXT, "stamp" OBJECT(DYNAMIC) AS ' \
          '("sec" BIGINT, "nanosec" BIGINT))'
@@ -72,6 +73,22 @@ def object_type(msg, msg_dir=MSG_DIR):
     return f"OBJECT(DYNAMIC) AS ({', '.join(cols)})"
 
 
+def object_leaves(msg, path, msg_dir=MSG_DIR):
+    """[(information_schema column name, crate type)] of the scalar fields of a message
+    stored in the OBJECT column at `path` (e.g. "ergorecord"), nested messages included;
+    the header is left out (its columns never change)."""
+    out = []
+    for name, ftype in fields(msg, msg_dir):
+        if ftype == "std_msgs/Header":
+            continue
+        column = f"{path}['{name}']"
+        if ftype in SCALARS:
+            out.append((column, SCALARS[ftype][0]))
+        else:
+            out += object_leaves(ftype.split("/")[-1], column, msg_dir)
+    return out
+
+
 def flat_columns(msg_dir=MSG_DIR):
     """[(column, crate type, ngsi type, path in ErgoRecord)] of orion_bridge's entity."""
     out = []
@@ -100,6 +117,20 @@ def tables(tenant, msg_dir=MSG_DIR):
             dict(QL_ATTRS, ddstype=["ddsType", "Text"],
                  ergorecord=["ergoRecord", "StructuredValue"])),
     }
+
+
+def leaf_columns(table, msg_dir=MSG_DIR):
+    """[(information_schema column name, crate type)] a table must have, for the
+    columns this project defines (not QuantumLeap's own)."""
+    if table.endswith('"etergodata"'):
+        return [(c, t) for c, t, _, _ in flat_columns(msg_dir)]
+    return object_leaves("ErgoRecord", "ergorecord", msg_dir)
+
+
+def add_column(table, column, ctype):
+    """ALTER TABLE adding one column, or one field of an OBJECT column."""
+    name, _, rest = column.partition("[")
+    return f'ALTER TABLE {table} ADD COLUMN "{name}"{"[" + rest if rest else ""} {ctype}'
 
 
 def create_table(table, columns):

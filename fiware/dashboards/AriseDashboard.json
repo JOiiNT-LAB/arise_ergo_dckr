@@ -280,7 +280,7 @@
           },
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT 100.0 * sum(CASE WHEN rula_full >= 5 THEN 1 ELSE 0 END) / NULLIF(count(rula_full), 0) AS \"Time at RULA >= 5\"\nFROM mtarise_ergo.$source\nWHERE $__timeFilter(time_index) AND entity_id = '$body' AND rula_full IS NOT NULL",
+          "rawSql": "SELECT 100.0 * sum(CASE WHEN rula_full >= 5 THEN 1 ELSE 0 END) / NULLIF(count(rula_full), 0) AS \"Time at RULA >= 5\"\nFROM mtarise_ergo.$source\nWHERE $__timeFilter(time_index) AND entity_id = '$body' AND rula_full IS NOT NULL AND coalesce(trunk_valid AND neck_valid AND left_arm_valid AND right_arm_valid, true)",
           "editorMode": "code"
         }
       ],
@@ -329,7 +329,7 @@
         "justifyMode": "auto",
         "orientation": "auto"
       },
-      "description": "Share of the samples in the selected time range with RULA 5 or higher (the default warning threshold of ergo_alert)."
+      "description": "Share of the valid samples in the selected time range with RULA 5 or higher (the default warning threshold of ergo_alert). Samples whose trunk, neck or arms are not measured (validity flags false, or out of view) are left out; rows written before the flags existed count as valid."
     },
     {
       "id": 18,

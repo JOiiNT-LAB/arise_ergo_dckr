@@ -168,7 +168,7 @@ ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py use_rviz:=false
 | Neck flexion and side bending, relative to the trunk | 2D face keypoints: nose below the line of the ears, slope of that line against the shoulders |
 | Arms: elevation, abduction, elbow, outline, midline, relative to the trunk | shoulder, elbow and wrist with the depth, bounded by the arm lengths |
 
-The angles are smoothed; a value missing for less than 2 s keeps the last one; impossible values are dropped. Without a measure (hips out of the image, face hidden for more than 2 s) the value comes from the detector's URDF, as before — for trunk and neck that means *upright*. Trunk twist, shoulder raise and wrists are not measured.
+The angles are smoothed; a value missing for less than 2 s keeps the last one; impossible values are dropped. Without a measure (hips out of the image, face hidden for more than 2 s, no posture reference yet) the value comes from the detector's URDF, as before — for trunk and neck that means *upright*, which would look like a valid low-risk sample. So every `ergo_data` sample says which angles are measured: `trunk_valid`, `neck_valid`, `left_arm_valid`, `right_arm_valid` (false = URDF fallback). When a body is lost, `orion_bridge` and `record_publisher` send one last update with `in_view` and every flag false, so CrateDB shows when the person left the view instead of a plain gap. Metrics must leave out the samples whose flags are false: the Grafana panel *Time at RULA >= 5* does. Trunk twist, shoulder raise and wrists are not measured.
 
 **Requirements:** the person roughly faces the camera, with hips, shoulders and face in the image. Turned away, part of the flexion is read as side bending.
 
@@ -263,7 +263,7 @@ The fixture publishes the body ids on `/humans/bodies/tracked` and, for each bod
 
 Note the pipeline's convention: `left_arm_angle` is the angle between the upper arm and the spine, so **180° means the arm hangs at rest** and small values mean it is raised overhead. `bent 70° reaching` (trunk flexed 70°, arm reaching forward) pushes RULA to 5 and makes `ergo_alert` publish its `warning` level; `bent 70° twisted reaching` adds a 30° trunk twist, reaches RULA 6 and makes it publish `critical`. They are the two to watch when checking that the alert path works: one cycle gives OK → WARNING → CRITICAL → OK.
 
-The fixture publishes no `skeleton2d` and no depth, so `ergodata_calculator` uses the tf values for every angle (the [posture measurement](#posture-measurement) is not exercised), and the postures change every 6 s, so RULA muscle use never applies.
+The fixture publishes no `skeleton2d` and no depth, so `ergodata_calculator` uses the tf values for every angle (the [posture measurement](#posture-measurement) is not exercised): the test launch sets its `posture_from_tf` parameter, so those values count as measured and every validity flag is true. The postures change every 6 s, so RULA muscle use never applies. With `out_of_view:=8.0` the bodies leave the view for 8 s after each cycle: the nodes drop them after 2 s, and the bridges write the `in_view: false` update.
 
 > Until 2026-10-09 the table read REBA 5 for `bent 70° reaching` and 2 for `walking in place`: `neck_bending_angle` was read with the wrong convention and added a neck side-bending point to every posture.
 
