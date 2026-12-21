@@ -4,14 +4,29 @@
 # ergonomics pipeline in the foreground. Ctrl+C stops the pipeline; the containers
 # stay up (./stop.sh).
 #
+# --test (first argument) runs arise_ergo_test.launch.py instead: a synthetic body
+# (fake_body_publisher) in place of the RealSense and hri_body_detect, so the whole
+# chain runs on a PC with no camera.
+#
 # Extra arguments are passed to the launch file and override the defaults:
 #   ./start.sh use_rviz:=false use_orion:=false body_min_age:=1.0 single_body:=false
+#   ./start.sh --test "body_ids:=['a', 'b']"
+#
+# The image (arise_ergo_v2:jazzy) is built the first time, if it is not there yet.
 #
 # The FIWARE stack is the arise_fiware repository, looked for in ../arise_fiware
 # (override with ARISE_FIWARE_DIR). Set NO_BROWSER=1 not to open Grafana.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 FIWARE_DIR=${ARISE_FIWARE_DIR:-../arise_fiware}
+
+launch=arise_ergo.launch.py
+defaults=(body_min_age:=4.0)
+if [ "${1:-}" = --test ]; then
+  shift
+  launch=arise_ergo_test.launch.py
+  defaults=()
+fi
 
 # Let the container open RViz on this X session (harmless if there is no X11).
 xhost +local:docker >/dev/null 2>&1 || true
@@ -25,6 +40,10 @@ if ! curl -sf http://localhost:1026/version >/dev/null; then
   fi
 fi
 
+if ! docker image inspect arise_ergo_v2:jazzy >/dev/null 2>&1; then
+  echo "Image arise_ergo_v2:jazzy not found: building it (first time only, several minutes)."
+  docker compose build arise_ergo
+fi
 docker compose up -d --no-build arise_ergo
 
 # First start of a new container: build the workspace (the sources are bind-mounted, the
@@ -42,5 +61,5 @@ fi
 exec docker exec -it arise_ergo_v2 bash -lc '
   source /opt/vulcanexus/jazzy/setup.bash
   source /home/ros_user/catkin_ws/install/setup.bash
-  exec ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py body_min_age:=4.0 "$@"
-' _ "$@"
+  exec ros2 launch /home/ros_user/catkin_ws/launch/"$@"
+' _ "$launch" ${defaults[@]+"${defaults[@]}"} "$@"

@@ -66,7 +66,7 @@ The FIWARE services (Orion-LD, CrateDB, QuantumLeap, Grafana) are the shared [`a
 git clone https://github.com/JOiiNT-LAB/arise_fiware.git ../arise_fiware
 ```
 
-Build the Docker image (compose project `arise_ergo_v2`, image `arise_ergo_v2:jazzy` from [Dockerfile.jazzy](Dockerfile.jazzy): ROS 2 Jazzy (Vulcanexus), Ubuntu 24.04, Python 3.12, container `arise_ergo_v2`), then start it:
+`start.sh` builds the image the first time if it is missing. To build it by hand (compose project `arise_ergo_v2`, image `arise_ergo_v2:jazzy` from [Dockerfile.jazzy](Dockerfile.jazzy): ROS 2 Jazzy (Vulcanexus), Ubuntu 24.04, Python 3.12, container `arise_ergo_v2`), then start it:
 
 ```bash
 # Full rebuild without cache
@@ -103,12 +103,16 @@ Every dependency is in the image (apt and pip, see [Dockerfile.jazzy](Dockerfile
 
 ## 3. Launching the ROS2 Pipeline
 
-**Quick start, from the host.** Once the workspace is built ([section 2](#2-ros2-workspace-setup)), two scripts do everything:
+**Quick start, from the host.** After cloning with submodules and cloning `arise_fiware` next to this repository ([section 1](#1-docker-setup)), two scripts do everything:
 
 ```bash
-./start.sh      # start arise_fiware if needed, register fiware/, start the container, open Grafana, run the pipeline
-./stop.sh       # stop the pipeline and this project's containers (arise_fiware keeps running)
+./start.sh          # build the image if missing, start arise_fiware if needed, register fiware/,
+                    # start the container (building the workspace the first time), open Grafana, run the pipeline
+./start.sh --test   # the same with a synthetic body instead of the RealSense: no camera needed
+./stop.sh           # stop the pipeline and this project's containers (arise_fiware keeps running)
 ```
+
+With `--test` the synthetic body cycles through seven postures in 42 s, and the Grafana dashboard (http://localhost:3000, admin/admin) shows the alert going OK → WARNING → CRITICAL → OK at every cycle (see [Testing without a camera](#testing-without-a-camera)).
 
 `start.sh` passes its arguments to the launch file (e.g. `./start.sh use_rviz:=false body_min_age:=1.0`); Ctrl+C stops the pipeline and leaves the containers up; `NO_BROWSER=1` skips opening Grafana.
 
