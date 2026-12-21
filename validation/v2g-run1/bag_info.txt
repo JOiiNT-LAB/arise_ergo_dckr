@@ -1,0 +1,16 @@
+
+Files:             run_bag_0.db3
+Bag size:          736.3 KiB
+Storage id:        sqlite3
+ROS Distro:        jazzy
+Duration:          89.233392191s
+Start:             Dec 21 2026 16:23:11.768744373 (1797866591.768744373)
+End:               Dec 21 2026 16:24:41.002136564 (1797866681.002136564)
+Messages:          5331
+Topic information: Topic: /humans/bodies/default/ergo_alert | Type: arise_ergo_msgs/msg/ErgoAlert | Count: 7 | Serialization Format: cdr
+                   Topic: /humans/bodies/default/ergo_data | Type: arise_ergo_msgs/msg/ErgoData | Count: 882 | Serialization Format: cdr
+                   Topic: /humans/bodies/default/reba_score | Type: arise_ergo_msgs/msg/RebaScore | Count: 882 | Serialization Format: cdr
+                   Topic: /humans/bodies/default/rula_score | Type: arise_ergo_msgs/msg/RULAScore | Count: 882 | Serialization Format: cdr
+                   Topic: /humans/bodies/tracked | Type: hri_msgs/msg/IdsList | Count: 2678 | Serialization Format: cdr
+Service:           0
+Service information: 

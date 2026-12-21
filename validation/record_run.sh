@@ -8,11 +8,11 @@
 #
 # Runs on ROS_DOMAIN_ID ${ROS_DOMAIN_ID:-77}, never the working domain 26. The bag
 # starts before the launch, so the alert sequence starts from the first posture,
-# and lasts ${DURATION:-80} s (two 36 s posture cycles plus start-up).
+# and lasts ${DURATION:-90} s (two 42 s posture cycles plus start-up).
 set -euo pipefail
 container=$1 distro=$2 launch=$3 out=$4; shift 4
 domain=${ROS_DOMAIN_ID:-77}
-duration=${DURATION:-80}
+duration=${DURATION:-90}
 [ "$domain" = 26 ] && { echo "refusing to run on domain 26"; exit 1; }
 here=$(dirname "$(readlink -f "$0")")
 

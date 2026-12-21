@@ -248,3 +248,12 @@ is one instant; `p_head` is read at the same instant. 161 tests. Fake-body runs 
 the one published when a body appears, ignored by the comparison); every Grafana panel has data.
 
 From now on the criterion for v2 is: same scores per posture as v1 and no transition samples.
+
+## CRITICAL threshold 6 everywhere, CRITICAL in test mode (2026-12-21)
+
+`ergo_alert`'s defaults (WARNING 5, CRITICAL 6) now live only in `alert_lib`; the camera launch no
+longer overrides them and the test launch, which used to inherit 7, uses 6 too. The fake body has
+a seventh posture, `bent 70deg twisted reaching` (RULA 6, REBA 6), so test mode shows CRITICAL.
+Fake body `v2g-run1` (90 s, domain 77, `use_orion:=false`): alerts OK(2) → WARNING(5) →
+CRITICAL(6) → OK(4), twice; 169 tests. Runs recorded before this have six postures, so they no
+longer compare 1:1 with new ones.

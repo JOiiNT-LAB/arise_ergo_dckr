@@ -183,10 +183,8 @@ def generate_launch_description():
         package='arise_ergo_core',
         executable='ergo_alert',
         name='ergo_alert',
-        # critical_threshold 6 instead of RULA's 7 (act immediately): wrist,
-        # shoulder raise and load are not measured, so the arm score rarely
-        # gets high enough for a 7.
-        parameters=min_age_params + [{'critical_threshold': 6}],
+        # Thresholds are the node defaults (WARNING 5, CRITICAL 6, see alert_lib).
+        parameters=min_age_params,
         output='screen')
 
     ergo_advisor = Node(

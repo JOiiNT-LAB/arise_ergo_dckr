@@ -128,7 +128,7 @@ This ([launch/arise_ergo.launch.py](launch/arise_ergo.launch.py)) starts, in ord
 4. **`ergodata_calculator`** — computes joint angles (neck, trunk, arms, elbows, shoulders) and speed, publishing `ergo_data`. Trunk, neck and arms are measured from the 2D skeleton and the aligned depth, relative to a neutral posture reference — see [Posture measurement](#posture-measurement); the other angles come from the detector's body model (tf).
 5. **`rula_calculator`** — runs the RULA (Rapid Upper Limb Assessment) scoring algorithm on `ergo_data`, publishing `rula_score`.
 6. **`reba_calculator`** — runs the REBA (Rapid Entire Body Assessment) scoring algorithm on `ergo_data`, publishing `reba_score`.
-7. **`ergo_alert`** — classifies `rula_score` into alert levels and publishes `ergo_alert` only when the level changes. Thresholds are node parameters (`warning_threshold`, default `5`; `critical_threshold`, default `7`). `arise_ergo.launch.py` sets `critical_threshold` to **6** for now: wrists, shoulder raise and external load are not measured, so the arm part of RULA rarely gets high enough for a 7 (see [docs/BRANCH_NOTES.md](docs/BRANCH_NOTES.md)).
+7. **`ergo_alert`** — classifies `rula_score` into alert levels and publishes `ergo_alert` only when the level changes. Thresholds are node parameters: `warning_threshold`, default `5` (RULA "investigate further"), and `critical_threshold`, default **6**. RULA's own action level for "change immediately" is 7, but wrists, shoulder raise and external load are not measured, so the arm part of RULA rarely gets high enough for a 7. The defaults live in one place, `alert_lib.WARNING_THRESHOLD` / `CRITICAL_THRESHOLD`, and no launch file overrides them, so the camera and the test launch use the same values. The 6 is pending review by an ergonomist ([docs/PIANO-v2.md](docs/PIANO-v2.md)).
 8. **`orion_bridge`** — in the NGSI-LD tenant `arise_ergo` (launch argument `tenant`), sends the `ergo_data` fields, the latest RULA/REBA partial scores (`rula_*`, `reba_*`) and the alert state (`alert_level`, `alert_description`) to the FIWARE Orion-LD context broker, one NGSI-LD entity per body: `urn:ngsi-ld:ErgoData:<body_id>`. The scores are merged into each `ergo_data` sample, so a score can be at most one calculation cycle older than the angles next to it.
 
 Every ergonomic topic is per person, following the ROS4HRI conventions — see [ROS4HRI conventions](#ros4hri-conventions).
@@ -245,7 +245,7 @@ ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py "body_ids:
 ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py "body_ids:=['a', 'b', 'c']" single_body:=true
 ```
 
-The fixture publishes the body ids on `/humans/bodies/tracked` and, for each body, the 15 `<link>_<body_id>` tf frames the calculator looks up, cycling through six postures (6s each, `posture_duration` parameter) chosen to cross the alert thresholds. As in REP-155, each `body_<body_id>` frame has its origin between the hips and is parented to the camera frame (`camera_link`), 2.5 m in front of it; walking in place moves the body frame itself, like a real tracker. The joint angles it produces are exact by construction, and every angle is kept a few degrees away from the RULA/REBA band limits, so the scores below are a reliable regression check:
+The fixture publishes the body ids on `/humans/bodies/tracked` and, for each body, the 15 `<link>_<body_id>` tf frames the calculator looks up, cycling through seven postures (6s each, `posture_duration` parameter) chosen to cross the alert thresholds. As in REP-155, each `body_<body_id>` frame has its origin between the hips and is parented to the camera frame (`camera_link`), 2.5 m in front of it; walking in place moves the body frame itself, like a real tracker. The joint angles it produces are exact by construction, and every angle is kept a few degrees away from the RULA/REBA band limits, so the scores below are a reliable regression check:
 
 | Posture | `trunk_angle` | `left_arm_angle` | `left_elbow_angle` | `neck_angle` | `speed` | RULA | REBA |
 |---|---|---|---|---|---|---|---|
@@ -253,10 +253,11 @@ The fixture publishes the body ids on `/humans/bodies/tracked` and, for each bod
 | arms forward 60° | 0 | 120 | 30 | 5 | 0 | 3 | 2 |
 | arms overhead | 0 | 20 | 20 | 5 | 0 | 3 | 3 |
 | bent 70° reaching | 70 | 70 | 50 | 5 | 0 | **5** | 4 |
+| bent 70° twisted reaching | 70 (twist 30) | 70 | 50 | 5 | 0 | **6** | 6 |
 | trunk twisted | 25 | 130 | 45 | 5 | 0 | 4 | 4 |
 | walking in place | 10 | 170 | 25 | 5 | up to ~19 | 2 | 1 |
 
-Note the pipeline's convention: `left_arm_angle` is the angle between the upper arm and the spine, so **180° means the arm hangs at rest** and small values mean it is raised overhead. `bent 70° reaching` (trunk flexed 70°, arm reaching forward) is the posture that pushes RULA to 5 and makes `ergo_alert` publish its `warning` level, so it is the one to watch when checking that the alert path works.
+Note the pipeline's convention: `left_arm_angle` is the angle between the upper arm and the spine, so **180° means the arm hangs at rest** and small values mean it is raised overhead. `bent 70° reaching` (trunk flexed 70°, arm reaching forward) pushes RULA to 5 and makes `ergo_alert` publish its `warning` level; `bent 70° twisted reaching` adds a 30° trunk twist, reaches RULA 6 and makes it publish `critical`. They are the two to watch when checking that the alert path works: one cycle gives OK → WARNING → CRITICAL → OK.
 
 The fixture publishes no `skeleton2d` and no depth, so `ergodata_calculator` uses the tf values for every angle (the [posture measurement](#posture-measurement) is not exercised), and the postures change every 6 s, so RULA muscle use never applies.
 

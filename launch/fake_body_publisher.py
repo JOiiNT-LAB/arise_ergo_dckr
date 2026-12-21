@@ -60,7 +60,8 @@ SHIN_LEN = 0.44
 # Each posture is (name, trunk_flexion, trunk_twist, arm_flexion, elbow_flexion,
 # sway_amplitude), angles in degrees, sway in metres. Together they walk the
 # pipeline through a low-risk posture up to a clearly bad one: "bent 70deg
-# reaching" is the one that crosses the RULA warning threshold (5). Every angle
+# reaching" crosses the RULA warning threshold (5) and "bent 70deg twisted
+# reaching" (the same with the trunk twisted) the critical one (6). Every angle
 # is kept at least a few degrees away from the RULA/REBA band limits, so the
 # expected scores do not depend on floating-point rounding.
 POSTURES = [
@@ -68,6 +69,7 @@ POSTURES = [
     ("arms forward 60deg",  0.0,  0.0,  60.0,  30.0, 0.000),
     ("arms overhead",       0.0,  0.0, 160.0,  20.0, 0.000),
     ("bent 70deg reaching", 70.0,  0.0, 110.0,  50.0, 0.000),
+    ("bent 70deg twisted reaching", 70.0, 30.0, 110.0, 50.0, 0.000),
     ("trunk twisted",      25.0, 30.0,  50.0,  45.0, 0.000),
     ("walking in place",   10.0,  0.0,  10.0,  25.0, 0.060),
 ]
