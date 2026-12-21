@@ -139,8 +139,9 @@ Dettagli e numeri: [validation-v2.md](validation-v2.md).
    Ergo, Ergo conosce solo nomi configurabili. Non provato col braccio vero. Far prendere il pezzo
    al robot passa dalla chat ("prendi …"), che esiste già.
 2. **Test con operatori veri** (2-3 persone, montaggio quadro elettrico, prima senza e poi con il
-   robot): niente codice. % di tempo con RULA >= 5 = pannello Grafana *Time at RULA >= 5*
-   sull'intervallo del task; tempo del task = quell'intervallo. Da fare: protocollo, consenso
+   robot). Ogni corsa con il suo `session_id` (`./start.sh session_id:=op1_task1`), poi
+   `validation/session_metrics.py op1_task1`: durata, % del tempo valido con RULA >= 5, tempo in
+   ogni livello di alert, tempo fuori vista (fatto il 2026-12-21). Da fare: protocollo, consenso
    informato, le corse.
 3. **Validazione con un ergonomo**: alcune posture valutate RULA a mano contro `rula_score` nello
    stesso istante (tabella: postura, istante, esperto, sistema). Trovare l'esperto. Se coincidono,

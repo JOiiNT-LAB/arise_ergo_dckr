@@ -54,6 +54,13 @@ def generate_launch_description():
         description="ROS4HRI body ids simulated by the fixture, e.g. \"['a', 'b']\" "
                     "to test several people at once")
 
+    session_id = DeclareLaunchArgument(
+        'session_id',
+        default_value='',
+        description='Test session written in every ergo_data sample (e.g. op1_task1), '
+                    'for validation/session_metrics.py; can also be changed at run time '
+                    'with ros2 param set /ergodata_calculator session_id <id>')
+
     body_min_age = DeclareLaunchArgument(
         'body_min_age',
         default_value='1.0',
@@ -109,7 +116,9 @@ def generate_launch_description():
         executable='ergodata_calculator',
         name='ergodata_calculator',
         # The fixture's tf skeleton is the posture itself: every angle is valid.
-        parameters=min_age_params + [{'posture_from_tf': True}],
+        parameters=min_age_params + [{
+            'posture_from_tf': True,
+            'session_id': ParameterValue(LaunchConfiguration('session_id'), value_type=str)}],
         output='screen')
 
     rula_calculator = Node(
@@ -169,6 +178,7 @@ def generate_launch_description():
         tenant,
         body_ids,
         body_min_age,
+        session_id,
         single_body,
         out_of_view,
         fake_body,

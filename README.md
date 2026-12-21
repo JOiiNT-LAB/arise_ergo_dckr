@@ -42,6 +42,7 @@ ARISE aims towards making industrial HRI more accessible and cost-effective, in 
 4. [FIWARE Stack](#4-fiware-stack)
 5. [Verify Data in CrateDB](#5-verify-data-in-cratedb)
 6. [Grafana Dashboard](#6-grafana-dashboard)
+7. [Test sessions and metrics](#7-test-sessions-and-metrics)
 8. [Architecture Overview](#architecture-overview)
 
 What changed in v1 (branch `feature/ros4hri-ergo-advisor`, merged into `main_integration` and deleted), why, how it was checked and the known limitations: [docs/BRANCH_NOTES.md](docs/BRANCH_NOTES.md).
@@ -346,6 +347,28 @@ Every panel reads the `mtarise_ergo.etergodata` table from [section 5](#5-verify
 > **One entity per body**: each tracked body is a separate NGSI-LD entity (`urn:ngsi-ld:ErgoData:<body_id>`), i.e. a separate `entity_id` in `etergodata`; with `single_body` (default) there is only `urn:ngsi-ld:ErgoData:operator`. Pick it with the **Body** selector at the top of the dashboard; every panel is filtered on it.
 
 > **Scores and alerts in CrateDB**: next to the angles, `etergodata` has one column per RULA/REBA partial score (`rula_full`, `rula_trunk`, `rula_left_upper_arm`, `reba_full`, ...) and the alert state (`alert_level`: 0 OK, 1 warning, 2 critical; `alert_description`). QuantumLeap adds the columns on its own the first time Orion sends them, so rows written before that have them empty. The advisor texts (`ergo_advice`) are still ROS2-only.
+
+---
+
+## 7. Test sessions and metrics
+
+For tests with operators, give each run a session id; it is written in every sample (`ErgoData.session_id`) and reaches CrateDB with the rest:
+
+```bash
+./start.sh session_id:=op1_task1                                    # at start
+docker exec arise_ergo_v2 bash -lc 'source /opt/vulcanexus/jazzy/setup.bash && source $ROS_WS/install/setup.bash && \
+  ros2 param set /ergodata_calculator session_id op1_task2'          # next run, without restarting
+```
+
+Then, on the host (Python standard library only):
+
+```bash
+python3 validation/session_metrics.py --list                       # sessions, samples, first and last time
+python3 validation/session_metrics.py op1_task1                    # table + op1_task1_metrics.csv
+python3 validation/session_metrics.py op1_task1 --source ergorecord_flat   # DDS Enabler data
+```
+
+For each person of the session: duration; time valid, invalid (an angle not measured, see the validity flags in [Posture measurement](#posture-measurement)) and out of view; time and share of the valid time with RULA >= 5 (`--threshold`); valid time at each alert level; mean and max RULA. Times are weighted by the time between samples, not by the number of rows, and the invalid samples are left out of the scores. Example with the test fixture (`./start.sh --test out_of_view:=8.0 session_id:=e2e_s1`, two cycles): 106.5 s, 88.3 s valid, 18.2 s out of view, RULA >= 5 for 24.0 s (27.2 % of the valid time), WARNING 12.0 s, CRITICAL 12.0 s. Tests: `python3 -m unittest discover validation`.
 
 ---
 

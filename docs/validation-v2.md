@@ -268,3 +268,14 @@ Test (`./start.sh --test single_body:=true use_dds_enabler:=true out_of_view:=8.
 and `in_view` true. `register.py` adds the new columns to existing tables (tried on an old-schema
 tenant: 5 + 5 columns, idempotent). Grafana: 19/19 panels with data on both sources; *Time at
 RULA >= 5* counts only valid samples. 175 tests.
+
+## Session id and session metrics (2026-12-21)
+
+`ErgoData.session_id` (parameter of `ergodata_calculator`, launch argument `session_id`) and
+[`validation/session_metrics.py`](../validation/session_metrics.py). Test: fake body,
+`single_body:=true use_dds_enabler:=true out_of_view:=8.0 session_id:=e2e_s1`, switched to `e2e_s2`
+with `ros2 param set` after 110 s. `register.py` added the `session_id` column to both existing
+tables. `e2e_s1` (two cycles): 106.5 s, valid 88.3 s, out of view 18.2 s (about 9 s per exit: 8 s
+away plus 1 s `body_min_age` on return), RULA >= 5 24.0 s, WARNING 12.0 s and CRITICAL 12.0 s:
+exactly 2 x 6 s each, as the fixture's postures give. `etergodata` and `ergorecord_flat` give the
+same numbers. `e2e_s2` starts at the second `e2e_s1` ends. Tests: 176 (core) + 5 (metrics).

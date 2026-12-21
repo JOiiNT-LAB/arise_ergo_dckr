@@ -66,6 +66,13 @@ def generate_launch_description():
         description='Start ergo_robot_reaction: WARNING slows the ARISE arm, CRITICAL stops it, '
                     'notices on /operator_notice (run on the ARISE ROS_DOMAIN_ID)')
 
+    session_id = DeclareLaunchArgument(
+        'session_id',
+        default_value='',
+        description='Test session written in every ergo_data sample (e.g. op1_task1), '
+                    'for validation/session_metrics.py; can also be changed at run time '
+                    'with ros2 param set /ergodata_calculator session_id <id>')
+
     body_min_age = DeclareLaunchArgument(
         'body_min_age',
         default_value='1.0',
@@ -159,7 +166,8 @@ def generate_launch_description():
         #   ros2 service call /ergodata_calculator/recalibrate_posture std_srvs/srv/Trigger)
         # after moving the camera.
         parameters=min_age_params + [{
-            'posture_reference_file': '/home/ros_user/catkin_ws/launch/posture_reference.json'}],
+            'posture_reference_file': '/home/ros_user/catkin_ws/launch/posture_reference.json',
+            'session_id': ParameterValue(LaunchConfiguration('session_id'), value_type=str)}],
         remappings=[
             ('depth_image', '/camera/camera/aligned_depth_to_color/image_raw'),
             ('depth_info', '/camera/camera/aligned_depth_to_color/camera_info')],
@@ -233,6 +241,7 @@ def generate_launch_description():
         use_dds_enabler,
         use_robot_reaction,
         body_min_age,
+        session_id,
         single_body,
         realsense_camera,
         body_detect,
