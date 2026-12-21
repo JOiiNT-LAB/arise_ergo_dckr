@@ -35,6 +35,19 @@ def generate_launch_description():
         description='hri_body_detect reads the aligned depth (RealSense). false: position '
                     'estimated from the face, e.g. with a plain webcam (angles may differ)')
 
+    use_webcam = DeclareLaunchArgument(
+        'use_webcam',
+        default_value='false',
+        description='Feed the detector from a plain USB webcam (v4l2_camera) on the RealSense '
+                    'topics, with approximate intrinsics. Use with use_camera:=false '
+                    'use_depth:=false (./start.sh --webcam): no depth, so trunk, neck and arms '
+                    'are not measured and their validity flags stay false')
+
+    webcam_device = DeclareLaunchArgument(
+        'webcam_device',
+        default_value='/dev/video0',
+        description='Video device of the webcam (use_webcam:=true)')
+
     use_orion = DeclareLaunchArgument(
         'use_orion',
         default_value='true',
@@ -112,6 +125,31 @@ def generate_launch_description():
         # has to be registered on the colour image: the driver's align_depth filter.
         launch_arguments={'align_depth.enable': 'true'}.items(),
         condition=IfCondition(LaunchConfiguration('use_camera')))
+
+    # Webcam in place of the RealSense colour stream. The image is in camera_color_optical_frame
+    # and camera_link is added with the RealSense's rotation, so body_selector and
+    # ergodata_calculator find the frames they use with the RealSense.
+    webcam = Node(
+        package='v4l2_camera',
+        executable='v4l2_camera_node',
+        name='v4l2_camera',
+        output='screen',
+        parameters=[{
+            'video_device': LaunchConfiguration('webcam_device'),
+            'image_size': [640, 480],
+            'camera_frame_id': 'camera_color_optical_frame',
+            'camera_info_url': 'file://' + os.path.join(THIS_DIR, 'webcam_640x480.yaml'),
+        }],
+        remappings=[('image_raw', '/camera/camera/color/image_raw'),
+                    ('camera_info', '/camera/camera/color/camera_info')],
+        condition=IfCondition(LaunchConfiguration('use_webcam')))
+    webcam_frame = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='webcam_frame',
+        arguments=['--frame-id', 'camera_link', '--child-frame-id', 'camera_color_optical_frame',
+                   '--qx', '-0.5', '--qy', '0.5', '--qz', '-0.5', '--qw', '0.5'],
+        condition=IfCondition(LaunchConfiguration('use_webcam')))
 
     # Upstream hri_body_detect (ros4hri, 3.4.x) as a lifecycle node. Its own launch file
     # needs PAL's launch_pal and diagnostic_aggregator, which are not in this image, so
@@ -235,6 +273,8 @@ def generate_launch_description():
         use_rviz,
         use_camera,
         use_depth,
+        use_webcam,
+        webcam_device,
         use_orion,
         tenant,
         use_llm,
@@ -244,6 +284,8 @@ def generate_launch_description():
         session_id,
         single_body,
         realsense_camera,
+        webcam,
+        webcam_frame,
         body_detect,
         configure_body_detect,
         activate_body_detect,

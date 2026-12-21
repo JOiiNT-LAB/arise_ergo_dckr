@@ -8,6 +8,10 @@
 # (fake_body_publisher) in place of the RealSense and hri_body_detect, so the whole
 # chain runs on a PC with no camera.
 #
+# --webcam (first argument) runs the camera pipeline on a plain USB webcam (/dev/video0,
+# webcam_device:=... for another) instead of the RealSense. No depth: trunk, neck and arms
+# are not measured, so the numbers are only good for a demo.
+#
 # Extra arguments are passed to the launch file and override the defaults:
 #   ./start.sh use_rviz:=false use_orion:=false body_min_age:=1.0 single_body:=false
 #   ./start.sh --test "body_ids:=['a', 'b']"
@@ -26,6 +30,9 @@ if [ "${1:-}" = --test ]; then
   shift
   launch=arise_ergo_test.launch.py
   defaults=()
+elif [ "${1:-}" = --webcam ]; then
+  shift
+  defaults+=(use_webcam:=true use_camera:=false use_depth:=false)
 fi
 
 # Let the container open RViz on this X session (harmless if there is no X11).

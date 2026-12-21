@@ -110,6 +110,7 @@ Every dependency is in the image (apt and pip, see [Dockerfile.jazzy](Dockerfile
 ./start.sh          # build the image if missing, start arise_fiware if needed, register fiware/,
                     # start the container (building the workspace the first time), open Grafana, run the pipeline
 ./start.sh --test   # the same with a synthetic body instead of the RealSense: no camera needed
+./start.sh --webcam # a plain USB webcam instead of the RealSense: no depth, trunk/neck/arms not measured (demo only)
 ./stop.sh           # stop the pipeline and this project's containers (arise_fiware keeps running)
 ```
 
@@ -145,6 +146,7 @@ Launch arguments:
 | `use_rviz` | `true` | Set to `false` to skip RViz2 — required on headless hosts with no X11 session. |
 | `use_camera` | `true` | Set to `false` to skip the RealSense driver and feed the detector from something else (a rosbag, or a video republished on `/camera/camera/color/image_raw`, `.../color/camera_info`, `/camera/camera/aligned_depth_to_color/image_raw` and `.../aligned_depth_to_color/camera_info`). |
 | `use_depth` | `true` | `hri_body_detect` reads the aligned depth. `false` for a camera without depth (e.g. a webcam through `v4l2_camera`): position estimated from the face, angles may differ from the RealSense ones. |
+| `use_webcam`, `webcam_device` | `false`, `/dev/video0` | A plain USB webcam (`v4l2_camera`, 640x480, approximate intrinsics in [launch/webcam_640x480.yaml](launch/webcam_640x480.yaml)) on the RealSense colour topics, with `camera_link` added; with `use_camera:=false use_depth:=false`, as `./start.sh --webcam` does. Without depth the validity flags stay false. |
 | `use_orion` | `true` | Set to `false` to skip `orion_bridge`, so a test does not write to Orion-LD. |
 | `tenant` | `arise_ergo` | NGSI-LD tenant of `orion_bridge`; empty for Orion's default tenant (v1). Change it together with `fiware/` (see [section 4](#4-fiware-stack)). |
 | `single_body` | `true` | Follow **one person only**: `body_selector` picks the body nearest to the camera and the nodes follow `/humans/bodies/selected` instead of `/humans/bodies/tracked`; `orion_bridge` writes it to the single entity `urn:ngsi-ld:ErgoData:operator`, whatever id the tracker gives it. Set to `false` to follow everybody, one entity per tracker id (see [ROS4HRI conventions](#ros4hri-conventions)). |

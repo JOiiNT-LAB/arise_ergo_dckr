@@ -1589,12 +1589,12 @@
           "type": "grafana-postgresql-datasource",
           "uid": "cratedb"
         },
-        "definition": "SELECT DISTINCT entity_id FROM mtarise_ergo.$source ORDER BY entity_id",
-        "query": "SELECT DISTINCT entity_id FROM mtarise_ergo.$source ORDER BY entity_id",
+        "definition": "SELECT entity_id FROM mtarise_ergo.$source GROUP BY entity_id ORDER BY max(time_index) DESC",
+        "query": "SELECT entity_id FROM mtarise_ergo.$source GROUP BY entity_id ORDER BY max(time_index) DESC",
         "refresh": 2,
         "includeAll": false,
         "multi": false,
-        "sort": 1,
+        "sort": 0,
         "hide": 0,
         "current": {},
         "options": []
