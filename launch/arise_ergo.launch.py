@@ -60,6 +60,12 @@ def generate_launch_description():
         description='Start ergo_advisor, which explains alerts with a local LLM '
                     "(needs the host's Ollama on port 11434 with gemma4:12b)")
 
+    use_robot_reaction = DeclareLaunchArgument(
+        'use_robot_reaction',
+        default_value='false',
+        description='Start ergo_robot_reaction: WARNING slows the ARISE arm, CRITICAL stops it, '
+                    'notices on /arise_ergo/robot_notice (run on the ARISE ROS_DOMAIN_ID)')
+
     body_min_age = DeclareLaunchArgument(
         'body_min_age',
         default_value='1.0',
@@ -191,6 +197,14 @@ def generate_launch_description():
         output='screen',
         condition=IfCondition(LaunchConfiguration('use_llm')))
 
+    ergo_robot_reaction = Node(
+        package='arise_ergo_core',
+        executable='ergo_robot_reaction',
+        name='ergo_robot_reaction',
+        parameters=min_age_params,
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('use_robot_reaction')))
+
     orion_bridge = Node(
         package='arise_ergo_core',
         executable='orion_bridge',
@@ -219,6 +233,7 @@ def generate_launch_description():
         tenant,
         use_llm,
         use_dds_enabler,
+        use_robot_reaction,
         body_min_age,
         single_body,
         realsense_camera,
@@ -232,6 +247,7 @@ def generate_launch_description():
         reba_calculator,
         ergo_alert,
         ergo_advisor,
+        ergo_robot_reaction,
         orion_bridge,
         record_publisher,
     ])

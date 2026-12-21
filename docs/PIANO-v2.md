@@ -118,3 +118,22 @@ Dettagli e numeri: [validation-v2.md](validation-v2.md).
    (nuovi topic = riavvio di Orion), `-wip dds` è sperimentale, una persona alla volta.
 6. Per ARISE v2 (`~/Projects/ros2_arise_v2`): spostarlo su `arise_fiware` con un suo tenant e un suo
    `register.py` (README di `arise_fiware`, sezione *Adding a project*). È lavoro di quel repo.
+
+## CH3, robot collaborativi (ergonomia): cosa resta per la DoA (aggiunto il 2026-12-21)
+
+1. **Il robot reagisce a ergo_alert**: fatto solo dal lato Ergo, come deciso (interfaccia ARISE
+   invariata). Nodo `ergo_robot_reaction` (`use_robot_reaction:=true`, Ergo con
+   `ROS_DOMAIN_ID=30` come ARISE v2): con WARNING (e CRITICAL) porta a 0.5 il parametro
+   `speed_scale` di `ik_trajectory_node` (nuovo in `arise_arm_controller`, letto a ogni traiettoria:
+   rallenta dal movimento successivo), con OK lo riporta a 1; quando il livello peggiore entra in
+   CRITICAL chiama `/stop_sequence`; a ogni cambio pubblica un testo su `/arise_ergo/robot_notice`
+   (`std_msgs/String`). Non provato col braccio vero. Manca, da decidere: mostrare gli avvisi in
+   `arise_operator_web`. Far prendere il pezzo al robot passa
+   dalla chat ("prendi …"), che esiste già.
+2. **Test con operatori veri** (2-3 persone, montaggio quadro elettrico, prima senza e poi con il
+   robot): niente codice. % di tempo con RULA >= 5 = pannello Grafana *Time at RULA >= 5*
+   sull'intervallo del task; tempo del task = quell'intervallo. Da fare: protocollo, consenso
+   informato, le corse.
+3. **Validazione con un ergonomo**: alcune posture valutate RULA a mano contro `rula_score` nello
+   stesso istante (tabella: postura, istante, esperto, sistema). Trovare l'esperto. Se coincidono,
+   le soglie (`critical_threshold` 6) non sono più "pending expert review".
