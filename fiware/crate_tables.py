@@ -68,6 +68,11 @@ def table(msg_dir=MSG_DIR):
 
 
 def flat_view(msg_dir=MSG_DIR):
+    """At every start Orion-LD sends its last sample again, stored with the time of now: left out,
+    or an old session would seem to last until today."""
+    measured = "\"ergorecord\"['ergo']['header']['stamp']['sec']"
+    # shortcut: a restart within 10 s of the last sample still shows it; real ones take up to 4 s.
+    fresh = f'coalesce({measured}, 0) = 0 OR "time_index"::BIGINT - {measured} * 1000 < 10000'
     cols = ", ".join(f'"ergorecord"{path} AS "{c}"' for c, path in flat_columns(msg_dir))
     return (f'CREATE OR REPLACE VIEW "{SCHEMA}"."ergorecord_flat" AS SELECT "entity_id", '
-            f'"time_index", {cols} FROM "{SCHEMA}"."{TABLE}"')
+            f'"time_index", {cols} FROM "{SCHEMA}"."{TABLE}" WHERE {fresh}')

@@ -49,6 +49,9 @@ class NamesTest(unittest.TestCase):
         self.assertEqual(asked["ergo"]["trunk_angle"], "DOUBLE PRECISION")
         self.assertEqual(asked["rula"]["valid"], "BOOLEAN")
 
+    def test_the_view_leaves_out_the_sample_sent_again_at_start(self):
+        self.assertRegex(crate_tables.flat_view(), r"WHERE .*'stamp'.* < 10000$")
+
     def test_the_dashboard_reads_columns_of_the_view(self):
         words = {"select", "distinct", "as", "from", "where", "and", "or", "order", "group", "by",
                  "desc", "limit", "case", "when", "then", "else", "end", "coalesce", "true", "sum",

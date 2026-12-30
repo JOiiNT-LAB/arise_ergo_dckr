@@ -349,3 +349,11 @@ to the stack's `typed-table` command; `fiware/crate_tables.py` gives it the fiel
   listed by hand, is left to QuantumLeap, like any attribute it has not seen. Not run: DDS data into a
   new table (the live run used the existing one).
 - Live, fake body: 345 rows, RULA up to 6, CRITICAL, `left_shoulder_angle` 63.434948823, all panels with data.
+
+## Webcam, and the old sample at every start (2026-12-30)
+
+- `./start.sh --webcam` with a person: one id for the whole run, about 9 samples/s in CrateDB, no gap over 1 s in
+  the 52 s checked. No depth, so nothing is measured: trunk and neck are always 0. Grafana shows the estimates in grey.
+- At every start Orion-LD notifies its last sample again and QuantumLeap stores it with the time of now: Grafana
+  showed an old OK, and session `e2e_s2` lasted 773362 s. The view now leaves out what is stored 10 s
+  or more after it was measured (real samples: up to 4 s): 4 rows of 12287, `e2e_s2` is 119.4 s.
