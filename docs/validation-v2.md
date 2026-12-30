@@ -339,3 +339,13 @@ compares it.
   does not restart Orion-LD; the second project asking for Ergo's topic is refused.
 - `arise_fiware`'s `orion/test.sh`: 13 checks. `fiware/test_fiware.py`: 12 tests.
 - Not tried: the real ARISE v2 as the second project.
+
+The table went the same way: QuantumLeap's columns and its internal `doc.md_ets_metadata` are now known only
+to the stack's `typed-table` command; `fiware/crate_tables.py` gives it the field types and keeps the view.
+
+- `quantumleap/test.sh` (real CrateDB and QuantumLeap, throwaway): decimals kept after a first 0, new
+  fields added with the history kept, integer columns reported, bad input refused.
+- A new table made for Ergo has the same fields and types as the existing one; `ddstype`, which was
+  listed by hand, is left to QuantumLeap, like any attribute it has not seen. Not run: DDS data into a
+  new table (the live run used the existing one).
+- Live, fake body: 345 rows, RULA up to 6, CRITICAL, `left_shoulder_angle` 63.434948823, all panels with data.

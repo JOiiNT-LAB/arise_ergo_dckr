@@ -27,30 +27,27 @@ def load(*path):
         return json.load(f)
 
 
-def fake_crate(types):
-    """register.sql on a CrateDB whose table has the columns `types`; keeps the statements."""
-    done = []
-
-    def sql(crate, stmt, args=None):
-        done.append((stmt, args))
-        return list(types.items()) if "information_schema" in stmt else []
-    return done, mock.patch.object(register, "sql", sql)
+def leaves(spec, path=""):
+    if isinstance(spec, str):
+        return {path: spec}
+    return {k: v for name, sub in spec.items() for k, v in leaves(sub, f"{path}['{name}']").items()}
 
 
 class NamesTest(unittest.TestCase):
 
     def test_every_message_field_is_a_column_of_the_view(self):
         paths = {path for _, path in crate_tables.flat_columns()}
-        leaves = {c.replace("ergorecord", "", 1) for c, _ in crate_tables.leaf_columns()}
+        fields = {path for path in leaves(crate_tables.message_type("ErgoRecord"))
+                  if "['header']" not in path}
         # Left out on purpose: the RULA score repeated in the alert.
-        self.assertEqual(leaves - paths, {"['alert']['rula_score']"})
-        self.assertEqual(paths - leaves, set())
+        self.assertEqual(fields - paths, {"['alert']['rula_score']"})
+        self.assertEqual(paths - fields, set())
         self.assertEqual(len(VIEW), len(paths) + 2)  # no two fields with one name
 
     def test_angles_are_decimal(self):
-        types = dict(crate_tables.leaf_columns())
-        self.assertEqual(types["ergorecord['ergo']['trunk_angle']"], "DOUBLE PRECISION")
-        self.assertIn('"trunk_angle" DOUBLE PRECISION', crate_tables.create_table())
+        asked = crate_tables.table()["attributes"]["ergoRecord"]
+        self.assertEqual(asked["ergo"]["trunk_angle"], "DOUBLE PRECISION")
+        self.assertEqual(asked["rula"]["valid"], "BOOLEAN")
 
     def test_the_dashboard_reads_columns_of_the_view(self):
         words = {"select", "distinct", "as", "from", "where", "and", "or", "order", "group", "by",
@@ -84,65 +81,44 @@ class NamesTest(unittest.TestCase):
         self.assertEqual(sub["entities"], [{"type": mapped["entityType"],
                                             "id": mapped["entityId"]}])
         self.assertEqual(sub["watchedAttributes"], [mapped["attribute"]])
-        self.assertEqual(crate_tables.QL_ATTRS["ergorecord"][0], mapped["attribute"])
+        self.assertEqual(crate_tables.ATTRIBUTE, mapped["attribute"])
+        self.assertEqual(crate_tables.ENTITY_TYPE, mapped["entityType"])
         service = sub["notification"]["endpoint"]["receiverInfo"][0]["value"]
-        self.assertEqual(f"mt{service}", crate_tables.SCHEMA)
-        self.assertEqual(f"et{mapped['entityType'].lower()}", crate_tables.TABLE)
+        self.assertEqual(service, crate_tables.TENANT)
 
 
-class RegisterTableTest(unittest.TestCase):
+class StackCommandsTest(unittest.TestCase):
 
-    def existing(self, **changes):
-        types = {c: t.lower() for c, t in crate_tables.leaf_columns()}
-        types.update(changes)
-        return {c: t for c, t in types.items() if t}
-
-    def test_a_new_table_is_created_with_quantumleaps_metadata(self):
-        done, patch = fake_crate({})
-        with patch, mock.patch("builtins.print"):
-            self.assertTrue(register.register_table("crate"))
-        stmts = [s for s, _ in done]
-        self.assertIn(crate_tables.create_table(), stmts)
-        self.assertIn(['"mtarise_ergo"."etergorecord"', crate_tables.QL_ATTRS],
-                      [args for _, args in done])
-        self.assertEqual(stmts[-1], crate_tables.flat_view())
-
-    def test_an_existing_table_only_gets_the_missing_columns(self):
-        done, patch = fake_crate(self.existing(**{"ergorecord['rula']['valid']": None}))
-        with patch, mock.patch("builtins.print"):
-            self.assertTrue(register.register_table("crate"))
-        changes = [s for s, _ in done if re.match("ALTER|DROP|DELETE|INSERT", s)]
-        self.assertEqual(changes, ['ALTER TABLE "mtarise_ergo"."etergorecord" ADD COLUMN '
-                                   '"ergorecord"[\'rula\'][\'valid\'] BOOLEAN'])
-
-    def test_integer_angles_are_reported(self):
-        _, patch = fake_crate(self.existing(**{"ergorecord['ergo']['trunk_angle']": "bigint"}))
-        with patch, mock.patch("builtins.print") as out:
-            register.register_table("crate")
-        self.assertIn("1 angle columns are not decimal",
-                      " ".join(str(c.args[0]) for c in out.call_args_list))
-
-
-class DdsTopicsTest(unittest.TestCase):
-
-    def register(self, answer):
+    def call(self, function, answer, *args):
+        """Runs a function of register.py with a docker that answers `answer`."""
         calls = []
 
         def run(cmd, **kwargs):
-            calls.append(cmd[1])
+            calls.append(cmd[1:])
             if isinstance(answer, Exception):
                 raise answer
-            return mock.Mock(stdout=answer)
-        with mock.patch.object(register.subprocess, "run", run), mock.patch("builtins.print"):
-            return register.register_dds_topics(), calls
+            return mock.Mock(stdout=answer, stderr="")
+        with mock.patch.object(register.subprocess, "run", run), \
+                mock.patch.object(register, "sql", lambda crate, stmt: calls.append(stmt)), \
+                mock.patch("builtins.print"):
+            return function(*args), calls
+
+    def test_the_view_follows_the_table(self):
+        ok, calls = self.call(register.register_table, "created", "crate")
+        self.assertTrue(ok)
+        self.assertEqual(calls, [["exec", "-i", "fiware_quantumleap", "typed-table"],
+                                 crate_tables.flat_view()])
 
     def test_orion_restarts_only_for_new_topics(self):
-        self.assertEqual(self.register("unchanged\n"), (True, ["exec"]))
-        self.assertEqual(self.register("changed\n"), (True, ["exec", "restart"]))
+        for answer, commands in (("unchanged\n", ["exec"]), ("changed\n", ["exec", "restart"])):
+            ok, calls = self.call(register.register_dds_topics, answer)
+            self.assertEqual((ok, [c[0] for c in calls]), (True, commands))
 
     def test_a_refusal_is_an_error(self):
         refused = register.subprocess.CalledProcessError(1, "docker", stderr="refused")
-        self.assertEqual(self.register(refused), (False, ["exec"]))
+        self.assertEqual(self.call(register.register_dds_topics, refused)[0], False)
+        ok, calls = self.call(register.register_table, refused, "crate")
+        self.assertEqual((ok, len(calls)), (False, 1))
 
 
 class SubscriptionTest(unittest.TestCase):

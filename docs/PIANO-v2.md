@@ -43,8 +43,9 @@ Docker: immagine `arise_ergo_v2:jazzy` (container `arise_ergo_v2`), stack `arise
   - starter kit: `arise_fiware` è un submodule, Quick start in 5 passi, servizi solo su `127.0.0.1`;
   - Grafana: il menu *Body* era rotto (dashboard vuoto nel browser), corretto; ciò che non è misurato
     appare come *Not measured*, non più come OK;
-  - `arise_fiware` non sa più nulla di Ergo: il topic DDS sta in `fiware/dds-topics.json` e
-    `register.py` lo consegna col comando `dds-topics` dello stack; in comune resta il dominio 50;
+  - `arise_fiware` ed Ergo non conoscono l'interno l'uno dell'altro: `register.py` consegna topic DDS e
+    tipi della tabella con i comandi `dds-topics` e `typed-table` dello stack; in comune restano il
+    dominio 50, le porte e i nomi dei container;
   - test di `fiware/` e CI in questo repo e nel core.
 
 ## Prossimi passi
@@ -63,8 +64,8 @@ Docker: immagine `arise_ergo_v2:jazzy` (container `arise_ergo_v2`), stack `arise
    cancellare a mano.
 
 Limiti noti del DDS Enabler: niente tenant (entità nel tenant di default), nuovi topic o campi =
-riavvio di Orion-LD, `-wip dds` è sperimentale, una persona alla volta. `fiware/crate_tables.py` scrive
-in una tabella interna di QuantumLeap (`doc.md_ets_metadata`): ricontrollare prima di cambiare versione.
+riavvio di Orion-LD, `-wip dds` è sperimentale, una persona alla volta. Prima di cambiare
+versione di QuantumLeap: `components/arise_fiware/quantumleap/test.sh`.
 
 ## CH3, robot collaborativi (ergonomia): cosa resta per la DoA (aggiunto il 2026-12-21)
 

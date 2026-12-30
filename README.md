@@ -328,7 +328,7 @@ The stack is the shared [`arise_fiware`](https://github.com/JOiiNT-LAB/arise_fiw
 
 If the fields of `ErgoRecord` change, restart Orion-LD: it keeps the message types in memory. Not through a DDS Router, which keeps the type information from the Enabler ([docs/validation-v2.md](docs/validation-v2.md#dds-enabler-in-the-pipeline-2026-12-19)).
 
-[`fiware/register.py`](fiware/register.py), run by `start.sh`, prepares the stack at every start (idempotent): the DDS topic, through the stack's `dds-topics` command (Orion-LD restarts only when it changed), the table and the view, typed from the message files ([fiware/crate_tables.py](fiware/crate_tables.py); left to QuantumLeap, the angles would become integers and lose their decimals), the subscription (resumed if Orion paused it), and the dashboard [fiware/dashboards/AriseDashboard.json](fiware/dashboards/AriseDashboard.json), in the Grafana folder *ARISE Ergo*.
+[`fiware/register.py`](fiware/register.py), run by `start.sh`, prepares the stack at every start (idempotent): the DDS topic, through the stack's `dds-topics` command (Orion-LD restarts only when it changed), the table, through the stack's `typed-table` command, with the types of the message files ([fiware/crate_tables.py](fiware/crate_tables.py); left to QuantumLeap, the angles would become integers and lose their decimals), and the view on it, the subscription (resumed if Orion paused it), and the dashboard [fiware/dashboards/AriseDashboard.json](fiware/dashboards/AriseDashboard.json), in the Grafana folder *ARISE Ergo*.
 
 ```bash
 python3 fiware/register.py            # by hand

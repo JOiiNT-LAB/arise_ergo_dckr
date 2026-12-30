@@ -4,10 +4,9 @@
     python3 fiware/register.py [--orion URL] [--crate URL] [--grafana URL]
 
 Idempotent, run at every start:
-  * the CrateDB table is created, typed from the message files, before QuantumLeap
-    would create it with integer angles (see crate_tables.py); an existing
-    table with integer angles is reported, and one created before a message field was
-    added gets the new column (history kept);
+  * the CrateDB table is asked of the stack's `typed-table` command, typed from the message files
+    (crate_tables.py), before QuantumLeap would create it with integer angles; a message field
+    added later becomes a new column (history kept). The view on it is ours;
   * fiware/dds-topics.json (DDS topic -> entity) is handed to the stack's `dds-topics` command;
     Orion-LD reads the topics at start only, so it is restarted when they changed;
   * each fiware/subscriptions/*.json is created in Orion-LD, in the default tenant (the DDS
@@ -36,8 +35,9 @@ import crate_tables
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONTEXT = ["https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld"]
-PROJECT = "arise_ergo"  # name of this project in the stack
+PROJECT = crate_tables.TENANT  # name of this project in the stack
 ORION_CONTAINER = "fiware_orion"
+QUANTUMLEAP_CONTAINER = "fiware_quantumleap"
 FOLDER = {"uid": "arise-ergo", "title": "ARISE Ergo"}
 
 
@@ -67,33 +67,32 @@ def wait(name, url, seconds):
     return False
 
 
-def sql(crate, stmt, args=None):
-    status, answer = http("POST", f"{crate}/_sql", {"stmt": stmt, "args": args or []},
+def sql(crate, stmt):
+    status, answer = http("POST", f"{crate}/_sql", {"stmt": stmt},
                           {"Content-Type": "application/json"})
     if status != 200:
         raise RuntimeError(f"CrateDB: HTTP {status} {answer} for {stmt[:80]}")
-    return answer["rows"]
+
+
+def docker(*command, stdin=None):
+    """Output of a docker command. RuntimeError if it fails."""
+    try:
+        done = subprocess.run(["docker", *command], input=stdin, capture_output=True, text=True,
+                              check=True)
+    except (OSError, subprocess.CalledProcessError) as e:
+        raise RuntimeError(f"docker {' '.join(command)}: "
+                           f"{(getattr(e, 'stderr', '') or str(e)).strip()}\n"
+                           f"(an arise_fiware older than this command? update it, then "
+                           f"`docker compose up -d --build` there)") from e
+    if done.stderr:
+        print(done.stderr.strip(), file=sys.stderr)
+    return done.stdout.strip()
 
 
 def register_table(crate):
-    table = f'"{crate_tables.SCHEMA}"."{crate_tables.TABLE}"'
     try:
-        sql(crate, 'CREATE TABLE IF NOT EXISTS "doc"."md_ets_metadata" '
-                   '("table_name" TEXT PRIMARY KEY, "entity_attrs" OBJECT(DYNAMIC))')
-        types = dict(sql(crate, "SELECT column_name, data_type FROM information_schema.columns "
-                                "WHERE table_schema = ? AND table_name = ?",
-                         [crate_tables.SCHEMA, crate_tables.TABLE]))
-        if not types:
-            sql(crate, crate_tables.create_table())
-            # A row left by a dropped table would hide our columns from QuantumLeap.
-            sql(crate, 'DELETE FROM "doc"."md_ets_metadata" WHERE table_name = ?', [table])
-            sql(crate, 'INSERT INTO "doc"."md_ets_metadata" (table_name, entity_attrs) '
-                       'VALUES (?, ?)', [table, crate_tables.QL_ATTRS])
-            sql(crate, 'REFRESH TABLE "doc"."md_ets_metadata"')
-            print(f"table {table}: created")
-        else:
-            print(f"table {table}: exists")
-            check_columns(crate, table, types)
+        print(docker("exec", "-i", QUANTUMLEAP_CONTAINER, "typed-table",
+                     stdin=json.dumps(crate_tables.table())))
         sql(crate, crate_tables.flat_view())
         return True
     except RuntimeError as e:
@@ -101,39 +100,18 @@ def register_table(crate):
         return False
 
 
-def check_columns(crate, table, types):
-    """Reports the angles of an existing table that are not decimal, and adds the columns
-    of the message fields added since it was created, so its history is kept."""
-    leaves = crate_tables.leaf_columns()
-    wrong = [c for c, t in leaves
-             if t == "DOUBLE PRECISION" and types.get(c, "double precision") != "double precision"]
-    if wrong:
-        print(f"table {table}: {len(wrong)} angle columns are not decimal "
-              f"(e.g. {wrong[0]} is {types[wrong[0]]}): values are truncated. "
-              f"Drop the table to recreate it (its history is lost)", file=sys.stderr)
-    missing = [(c, t) for c, t in leaves if c not in types]
-    for column, ctype in missing:
-        sql(crate, crate_tables.add_column(column, ctype))
-    if missing:
-        print(f"table {table}: added {len(missing)} columns ({', '.join(c for c, _ in missing)})")
-
-
 def register_dds_topics():
     with open(os.path.join(HERE, "dds-topics.json")) as f:
         topics = f.read()
     try:
-        done = subprocess.run(["docker", "exec", "-i", ORION_CONTAINER, "dds-topics", PROJECT],
-                              input=topics, capture_output=True, text=True, check=True)
-        print(f"DDS topics: {done.stdout.strip()}")
-        if done.stdout.strip() == "changed":
-            subprocess.run(["docker", "restart", ORION_CONTAINER], capture_output=True, text=True,
-                           check=True)
+        done = docker("exec", "-i", ORION_CONTAINER, "dds-topics", PROJECT, stdin=topics)
+        print(f"DDS topics: {done}")
+        if done == "changed":
+            docker("restart", ORION_CONTAINER)
             print("Orion-LD restarted to read them")
         return True
-    except (OSError, subprocess.CalledProcessError) as e:
-        print(f"DDS topics not registered: {(getattr(e, 'stderr', '') or str(e)).strip()}\n"
-              f"(an arise_fiware older than its dds-topics command? update it, then "
-              f"`docker compose up -d --build` there)", file=sys.stderr)
+    except RuntimeError as e:
+        print(e, file=sys.stderr)
         return False
 
 
