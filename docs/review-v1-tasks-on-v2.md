@@ -45,7 +45,7 @@ Propose the plan before changing files.
 
 ## 3. Session metrics for operator tests, in arise_ergo_core + arise_ergo_v2
 
-**Done 2026-12-21**: `session_id` and `validation/session_metrics.py` (README, section 7).
+**Done 2026-12-21**: `session_id` and `validation/session_metrics.py` (README, *Test sessions*).
 
 It gives the share of time (not of rows) with RULA >= 5, the time at each alert level and the duration, and leaves
 the invalid samples out.

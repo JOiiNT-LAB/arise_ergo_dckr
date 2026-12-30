@@ -5,5 +5,5 @@ __pycache__/
 # Local documentation material (not versioned)
 documents/
 
-# Neutral posture of this camera mounting (README, Posture measurement)
+# Neutral posture of this camera mounting (docs/reference.md, Reference posture)
 launch/posture_reference.json

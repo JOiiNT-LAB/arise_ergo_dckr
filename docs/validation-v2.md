@@ -287,7 +287,7 @@ The sections above that compare the two describe the state before this. `use_ori
 FIWARE. The rows `orion_bridge` wrote stay in `mtarise_ergo.etergodata`, which nothing reads any more.
 
 Fake body, 72 s, domain 77, Orion-LD restarted after 26 s: 716 rows, one gap of 0.9 s at the
-restart, decimals kept, RULA/REBA/alert of every posture as in the README, 19/19 panels with data.
+restart, decimals kept, RULA/REBA/alert of every posture as in the README (now `docs/reference.md`), 19/19 panels with data.
 `rula_valid` was added to the existing table. 184 tests with ROS. Not done: the 1 h run, Ergo and
 ARISE v2 together on domain 50, a real person on this version.
 

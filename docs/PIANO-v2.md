@@ -1,7 +1,7 @@
 # ARISE Ergo v2: stato e piano per continuare
 
 Aggiornato il 2026-12-30. Si lavora in **`~/Projects/arise_ergo_v2`** (questa cartella), branch
-`arise-v2`. Come si usa: [README](../README.md). Prove e numeri: [validation-v2.md](validation-v2.md).
+`arise-v2`. Come si usa: [README](../README.md); dettagli: [reference.md](reference.md). Prove e numeri: [validation-v2.md](validation-v2.md).
 
 ## Regole che valgono sempre
 
