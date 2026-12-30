@@ -269,6 +269,21 @@ and `in_view` true. `register.py` adds the new columns to existing tables (tried
 tenant: 5 + 5 columns, idempotent). Grafana: 19/19 panels with data on both sources; *Time at
 RULA >= 5* counts only valid samples. 175 tests.
 
+## Audit fixes: alerts and robot reaction (2026-12-30)
+
+- REBA Table A, neck 2 / trunk 3-5 / legs 1: 4, 5, 6 as in the published worksheet (was 3, 4, 5). REBA
+  of the fixture's two twisted postures goes from 6 to 8 and from 4 to 5: runs recorded before this
+  (v1 included) differ there.
+- Scores not valid never lower the alert level (`RULAScore.valid`, new column `rula_valid`); depth
+  images more than 0.2 s from the skeleton are not used; bodies are lost also when the detector is
+  silent; the robot is asked until it confirms.
+- 191 tests with ROS (node tests in `test_nodes.py`), 177 + 11 skipped without. Fake body, 60 s,
+  domain 77, `use_orion:=false`: same angles, RULA and alerts as `v2g-run1`; REBA differs only in the
+  two postures above.
+- `summarize_bag.py` failed on `session_id` since 2026-12-21: it now reads the numeric fields only.
+- Not tried: RealSense, a real person, the real arm, `rula_valid` in a running CrateDB. The message
+  type of `ErgoRecord` changed: restart Orion-LD before using the DDS Enabler.
+
 ## Session id and session metrics (2026-12-21)
 
 `ErgoData.session_id` (parameter of `ergodata_calculator`, launch argument `session_id`) and

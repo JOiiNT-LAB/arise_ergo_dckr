@@ -152,7 +152,7 @@ Launch arguments:
 | `single_body` | `true` | Follow **one person only**: `body_selector` picks the body nearest to the camera and the nodes follow `/humans/bodies/selected` instead of `/humans/bodies/tracked`; `orion_bridge` writes it to the single entity `urn:ngsi-ld:ErgoData:operator`, whatever id the tracker gives it. Set to `false` to follow everybody, one entity per tracker id (see [ROS4HRI conventions](#ros4hri-conventions)). |
 | `body_min_age` | `1.0` | Seconds a body id must be tracked before the ergonomic nodes act on it; raise it to filter ids that live for a fraction of a second. |
 | `use_llm` | `false` | Set to `true` to start `ergo_advisor` (see [Local LLM advisor](#local-llm-advisor-optional)). |
-| `use_robot_reaction` | `false` | Set to `true` to start `ergo_robot_reaction`: when the worst alert among the tracked bodies enters CRITICAL it calls ARISE's `/stop_sequence` (`std_srvs/Trigger`); on WARNING it slows the robot (`speed_scale` 0.5 of ARISE's `/ik_trajectory_node`, back to 1 on OK); a person lost from view while not OK keeps the robot slow until someone newly seen gets a level; on every change it publishes a text for the operator on `/operator_notice` (`std_msgs/String`), shown in ARISE's operator web page (`arise_operator_web`). The robot must be on the same ROS domain: start Ergo with `ROS_DOMAIN_ID=30` (ARISE v2's). |
+| `use_robot_reaction` | `false` | Set to `true` to start `ergo_robot_reaction`: when the worst alert among the tracked bodies enters CRITICAL it calls ARISE's `/stop_sequence` (`std_srvs/Trigger`); on WARNING it slows the robot (`speed_scale` 0.5 of ARISE's `/ik_trajectory_node`, back to 1 on OK); a person lost from view while not OK keeps the robot slow until someone newly seen gets a level, and so does a detector silent for 2 s (camera unplugged); both requests are repeated until the robot confirms, and the operator is told if it does not within 1 s; on every change it publishes a text for the operator on `/operator_notice` (`std_msgs/String`), shown in ARISE's operator web page (`arise_operator_web`). The robot must be on the same ROS domain: start Ergo with `ROS_DOMAIN_ID=30` (ARISE v2's). |
 
 ```bash
 # Headless run, no visualization
@@ -171,13 +171,13 @@ ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py use_rviz:=false
 | Neck flexion and side bending, relative to the trunk | 2D face keypoints: nose below the line of the ears, slope of that line against the shoulders |
 | Arms: elevation, abduction, elbow, outline, midline, relative to the trunk | shoulder, elbow and wrist with the depth, bounded by the arm lengths |
 
-The angles are smoothed; a value missing for less than 2 s keeps the last one; impossible values are dropped. Without a measure (hips out of the image, face hidden for more than 2 s, no posture reference yet) the value comes from the detector's URDF, as before — for trunk and neck that means *upright*, which would look like a valid low-risk sample. So every `ergo_data` sample says which angles are measured: `trunk_valid`, `neck_valid`, `left_arm_valid`, `right_arm_valid` (false = URDF fallback). When a body is lost, `orion_bridge` and `record_publisher` send one last update with `in_view` and every flag false, so CrateDB shows when the person left the view instead of a plain gap. Metrics must leave out the samples whose flags are false: the Grafana panel *Time at RULA >= 5* does. Trunk twist, shoulder raise and wrists are not measured.
+The angles are smoothed; a value missing for less than 2 s keeps the last one; impossible values are dropped. Without a measure (hips out of the image, face hidden for more than 2 s, no posture reference yet) the value comes from the detector's URDF, as before — for trunk and neck that means *upright*, which would look like a valid low-risk sample. So every `ergo_data` sample says which angles are measured: `trunk_valid`, `neck_valid`, `left_arm_valid`, `right_arm_valid` (false = URDF fallback). When a body is lost, `orion_bridge` and `record_publisher` send one last update with `in_view` and every flag false, so CrateDB shows when the person left the view instead of a plain gap. Metrics must leave out the samples whose flags are false: the Grafana panel *Time at RULA >= 5* does. A score with some angle not measured (`rula_score`'s `valid` false) is a lower bound: it can raise the alert level but not lower it, and the first alert of a body waits for a valid sample or a WARNING. So without depth (`--webcam`) no OK alert is ever sent. A depth image more than 0.2 s away from the skeleton is not used. Trunk twist, shoulder raise and wrists are not measured.
 
 **Requirements:** the person roughly faces the camera, with hips, shoulders and face in the image. Turned away, part of the flexion is read as side bending.
 
 **Neutral posture reference.** The measure has fixed offsets (camera tilt, the nose in front of the ears, depth of the body surface: standing upright the raw neck reads about 30°). They are measured once, on a person standing still, upright and facing the camera for 2 s, and subtracted from every posture:
 
-- the reference is [launch/posture_reference.json](launch/posture_reference.json) (`posture_reference_file` parameter), loaded at start — trunk and neck are measured from the first frame;
+- the reference is `launch/posture_reference.json` (`posture_reference_file` parameter; not in git, every installation has its own), loaded at start — trunk and neck are measured from the first frame;
 - if the file is missing, the first person standing still sets it and it is saved (log: `Posture reference taken from body …, saved to …`); until then trunk and neck are the upright URDF values;
 - it belongs to the camera mounting: **after moving the camera**, delete the file and restart, or call
 
@@ -260,8 +260,8 @@ The fixture publishes the body ids on `/humans/bodies/tracked` and, for each bod
 | arms forward 60° | 0 | 120 | 30 | 5 | 0 | 3 | 2 |
 | arms overhead | 0 | 20 | 20 | 5 | 0 | 3 | 3 |
 | bent 70° reaching | 70 | 70 | 50 | 5 | 0 | **5** | 4 |
-| bent 70° twisted reaching | 70 (twist 30) | 70 | 50 | 5 | 0 | **6** | 6 |
-| trunk twisted | 25 | 130 | 45 | 5 | 0 | 4 | 4 |
+| bent 70° twisted reaching | 70 (twist 30) | 70 | 50 | 5 | 0 | **6** | 8 |
+| trunk twisted | 25 | 130 | 45 | 5 | 0 | 4 | 5 |
 | walking in place | 10 | 170 | 25 | 5 | up to ~19 | 2 | 1 |
 
 Note the pipeline's convention: `left_arm_angle` is the angle between the upper arm and the spine, so **180° means the arm hangs at rest** and small values mean it is raised overhead. `bent 70° reaching` (trunk flexed 70°, arm reaching forward) pushes RULA to 5 and makes `ergo_alert` publish its `warning` level; `bent 70° twisted reaching` adds a 30° trunk twist, reaches RULA 6 and makes it publish `critical`. They are the two to watch when checking that the alert path works: one cycle gives OK → WARNING → CRITICAL → OK.
