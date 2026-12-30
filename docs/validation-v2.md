@@ -29,7 +29,7 @@ Measured on 2026-12-19, branch `arise-v2`.
   dashboard queries read `mtarise_ergo.etergodata` (v1: `etergodata` in `doc`).
 - **Integrator**: compose project `arise_ergo_v2`, container `arise_ergo_v2`, image
   `arise_ergo_v2:humble` (the v1 image retagged: the Dockerfile is unchanged in phase 1). No FIWARE
-  services, no `hri_face_detect`. `start.sh` starts `../arise_fiware` (or `$ARISE_FIWARE_DIR`) when
+  services, no `hri_face_detect`. `start.sh` starts `../arise_fiware` (since 2026-12-30 the submodule `components/arise_fiware`; or `$ARISE_FIWARE_DIR`) when
   Orion-LD is not running and runs `fiware/register.py`; `stop.sh` leaves the shared stack up.
 - `hri_rviz` stays for now (phase 2 decides, depending on a Jazzy binary).
 
