@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Register ARISE Ergo's subscriptions and dashboards in the shared arise_fiware stack.
+"""Register ARISE Ergo's DDS topics, table, subscriptions and dashboards in the arise_fiware stack.
 
     python3 fiware/register.py [--orion URL] [--crate URL] [--grafana URL]
 
@@ -8,6 +8,8 @@ Idempotent, run at every start:
     would create it with integer angles (see crate_tables.py); an existing
     table with integer angles is reported, and one created before a message field was
     added gets the new column (history kept);
+  * fiware/dds-topics.json (DDS topic -> entity) is handed to the stack's `dds-topics` command;
+    Orion-LD reads the topics at start only, so it is restarted when they changed;
   * each fiware/subscriptions/*.json is created in Orion-LD, in the default tenant (the DDS
     Enabler has no tenant: its entities are there; QuantumLeap gets the project's
     fiware-service, i.e. the CrateDB schema, from receiverInfo);
@@ -24,6 +26,7 @@ import base64
 import glob
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -33,6 +36,8 @@ import crate_tables
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONTEXT = ["https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld"]
+PROJECT = "arise_ergo"  # name of this project in the stack
+ORION_CONTAINER = "fiware_orion"
 FOLDER = {"uid": "arise-ergo", "title": "ARISE Ergo"}
 
 
@@ -113,6 +118,25 @@ def check_columns(crate, table, types):
         print(f"table {table}: added {len(missing)} columns ({', '.join(c for c, _ in missing)})")
 
 
+def register_dds_topics():
+    with open(os.path.join(HERE, "dds-topics.json")) as f:
+        topics = f.read()
+    try:
+        done = subprocess.run(["docker", "exec", "-i", ORION_CONTAINER, "dds-topics", PROJECT],
+                              input=topics, capture_output=True, text=True, check=True)
+        print(f"DDS topics: {done.stdout.strip()}")
+        if done.stdout.strip() == "changed":
+            subprocess.run(["docker", "restart", ORION_CONTAINER], capture_output=True, text=True,
+                           check=True)
+            print("Orion-LD restarted to read them")
+        return True
+    except (OSError, subprocess.CalledProcessError) as e:
+        print(f"DDS topics not registered: {(getattr(e, 'stderr', '') or str(e)).strip()}\n"
+              f"(an arise_fiware older than its dds-topics command? update it, then "
+              f"`docker compose up -d --build` there)", file=sys.stderr)
+        return False
+
+
 def register_subscriptions(orion):
     headers = {"Content-Type": "application/ld+json", "Accept": "application/json"}
     ok = True
@@ -174,6 +198,7 @@ def main():
 
     # Table before subscription: the first notification would create it.
     ok = wait("CrateDB", args.crate, args.wait) and register_table(args.crate)
+    ok = wait("Orion-LD", f"{args.orion}/version", args.wait) and register_dds_topics() and ok
     ok = wait("Orion-LD", f"{args.orion}/version", args.wait) and \
         register_subscriptions(args.orion) and ok
     ok = wait("Grafana", f"{args.grafana}/api/health", args.wait) and \

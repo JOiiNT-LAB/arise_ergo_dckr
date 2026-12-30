@@ -326,3 +326,16 @@ same numbers. `e2e_s2` starts at the second `e2e_s1` ends. Tests: 176 (core) + 5
 - Seen in Chrome with the fake body (domain 77): values with `posture_from_tf` true; after setting it to
   false during the run, *Not measured* in the seven latest values, the lines stop, no OK.
 - `fiware/test_fiware.py`: 10 tests without the stack. New workflow `.github/workflows/test.yml`.
+
+## `arise_fiware` knows no project (2026-12-30)
+
+Orion-LD reads its DDS topics from one file, at start, so Ergo's topic was written in `arise_fiware`. Now
+each project hands its own to the stack's `dds-topics` command, which checks and joins them; Ergo's is
+`fiware/dds-topics.json`. Only the domain (50) is still in both repositories, and `fiware/test_fiware.py`
+compares it.
+
+- Live, fake body on domain 77 and a second, invented project publishing a `String` on domain 50: both
+  entities in Orion-LD; 330 rows of Ergo in 33 s, RULA up to 6. The second `register.py` finds the topics unchanged and
+  does not restart Orion-LD; the second project asking for Ergo's topic is refused.
+- `arise_fiware`'s `orion/test.sh`: 13 checks. `fiware/test_fiware.py`: 12 tests.
+- Not tried: the real ARISE v2 as the second project.

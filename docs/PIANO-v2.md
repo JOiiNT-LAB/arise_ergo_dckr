@@ -43,7 +43,9 @@ Docker: immagine `arise_ergo_v2:jazzy` (container `arise_ergo_v2`), stack `arise
   - starter kit: `arise_fiware` è un submodule, Quick start in 5 passi, servizi solo su `127.0.0.1`;
   - Grafana: il menu *Body* era rotto (dashboard vuoto nel browser), corretto; ciò che non è misurato
     appare come *Not measured*, non più come OK;
-  - test di `fiware/` (anche dominio 50 e topic uguali nei due repo) e CI in questo repo e nel core.
+  - `arise_fiware` non sa più nulla di Ergo: il topic DDS sta in `fiware/dds-topics.json` e
+    `register.py` lo consegna col comando `dds-topics` dello stack; in comune resta il dominio 50;
+  - test di `fiware/` e CI in questo repo e nel core.
 
 ## Prossimi passi
 
@@ -56,7 +58,7 @@ Docker: immagine `arise_ergo_v2:jazzy` (container `arise_ergo_v2`), stack `arise
    in `~/Projects/arise_ergo_dckr`, e l'URL nel Quick start), tag della v2 con la nota "RealSense non
    verificata", branch di default.
 5. **ARISE v2** (`~/Projects/ros2_arise_v2`): spostarlo su `arise_fiware` (README di `arise_fiware`,
-   *Adding a project*). È lavoro di quel repo.
+   *Adding a project* e *DDS*). È lavoro di quel repo.
 6. La tabella `mtarise_ergo.etergodata` ha solo vecchi dati di prova e non la legge più nessuno: si può
    cancellare a mano.
 

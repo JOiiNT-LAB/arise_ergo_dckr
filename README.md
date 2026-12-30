@@ -20,7 +20,7 @@ A complete stack for real-time human ergonomic assessment using a RealSense came
 > | Messages (`arise_ergo_msgs`) | inside `JOiiNT-LAB/arise_ergo_core` (was `hri_ergonomics_msgs`, inside this repo) | `components/arise_ergo_core/arise_ergo_msgs` |
 > | FIWARE stack, shared with ARISE v2 | `JOiiNT-LAB/arise_fiware` | `components/arise_fiware` |
 >
-> This project's FIWARE data (subscription, Grafana dashboard) is in [`fiware/`](fiware/) and is
+> This project's FIWARE data (DDS topic, subscription, Grafana dashboard) is in [`fiware/`](fiware/) and is
 > registered in the shared stack by [`fiware/register.py`](fiware/register.py), in the
 > CrateDB schema `mtarise_ergo`. `hri_face_detect` is no longer part of the pipeline. v1 is tag `v1.0.1`
 > (`main_integration`); [docs/validation-v1-baseline.md](docs/validation-v1-baseline.md) and
@@ -323,12 +323,12 @@ colcon build --symlink-install --packages-select arise_ergo_msgs arise_ergo_core
 The stack is the shared [`arise_fiware`](https://github.com/JOiiNT-LAB/arise_fiware) repository (one Orion-LD, QuantumLeap, CrateDB and Grafana for all ARISE projects); its README lists the services and ports. The data gets there over DDS, as in ARISE v2, with no HTTP from the nodes:
 
 - `record_publisher` publishes one `arise_ergo_msgs/ErgoRecord` per `ergo_data` sample on `/arise_ergo/operator/ergo_record`, **on the FIWARE DDS domain 50** (a second ROS context; the pipeline stays on its domain). Needs `single_body:=true` (default).
-- Orion-LD's DDS Enabler maps that topic (`arise_fiware`'s `dds/config-dds.json`) to the entity `urn:ngsi-ld:ErgoRecord:arise_ergo_operator`, attribute `ergoRecord`, in the default tenant (the Enabler has no tenant).
+- Orion-LD's DDS Enabler maps that topic ([fiware/dds-topics.json](fiware/dds-topics.json)) to the entity `urn:ngsi-ld:ErgoRecord:arise_ergo_operator`, attribute `ergoRecord`, in the default tenant (the Enabler has no tenant).
 - The subscription [fiware/subscriptions/ergorecord.json](fiware/subscriptions/ergorecord.json) sends it to QuantumLeap with `fiware-service: arise_ergo`, so the rows land in the CrateDB table `mtarise_ergo.etergorecord`; the view `ergorecord_flat` gives every field its own column.
 
 If the fields of `ErgoRecord` change, restart Orion-LD: it keeps the message types in memory. Not through a DDS Router, which keeps the type information from the Enabler ([docs/validation-v2.md](docs/validation-v2.md#dds-enabler-in-the-pipeline-2026-12-19)).
 
-[`fiware/register.py`](fiware/register.py), run by `start.sh`, prepares the stack at every start (idempotent): the table and the view, typed from the message files ([fiware/crate_tables.py](fiware/crate_tables.py); left to QuantumLeap, the angles would become integers and lose their decimals), the subscription (resumed if Orion paused it), and the dashboard [fiware/dashboards/AriseDashboard.json](fiware/dashboards/AriseDashboard.json), in the Grafana folder *ARISE Ergo*.
+[`fiware/register.py`](fiware/register.py), run by `start.sh`, prepares the stack at every start (idempotent): the DDS topic, through the stack's `dds-topics` command (Orion-LD restarts only when it changed), the table and the view, typed from the message files ([fiware/crate_tables.py](fiware/crate_tables.py); left to QuantumLeap, the angles would become integers and lose their decimals), the subscription (resumed if Orion paused it), and the dashboard [fiware/dashboards/AriseDashboard.json](fiware/dashboards/AriseDashboard.json), in the Grafana folder *ARISE Ergo*.
 
 ```bash
 python3 fiware/register.py            # by hand

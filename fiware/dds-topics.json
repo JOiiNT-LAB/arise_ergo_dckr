@@ -1,0 +1,7 @@
+{
+  "rt/arise_ergo/operator/ergo_record": {
+    "entityType": "ErgoRecord",
+    "entityId": "urn:ngsi-ld:ErgoRecord:arise_ergo_operator",
+    "attribute": "ergoRecord"
+  }
+}

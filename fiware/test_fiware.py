@@ -1,7 +1,7 @@
 """Tests of the FIWARE side, with no stack running: python3 -m unittest discover fiware
 
 The same names are written in the messages, the table, the view, the dashboard, the
-subscription and arise_fiware's DDS configuration: if one changes alone, the data stop
+subscription and the DDS topics: if one changes alone, the data stop
 arriving, or a panel stays empty, without an error.
 """
 
@@ -70,7 +70,7 @@ class NamesTest(unittest.TestCase):
         self.assertLessEqual(set(session_metrics.COLUMNS) | {"session_id"}, VIEW)
         self.assertEqual(session_metrics.TABLE, f"{crate_tables.SCHEMA}.ergorecord_flat")
 
-    def test_topic_entity_and_domain_agree_with_arise_fiware(self):
+    def test_topic_entity_and_domain_agree(self):
         dds = load("components", "arise_fiware", "dds", "config-dds.json")["dds"]
         with open(os.path.join(ROOT, "components", "arise_ergo_core", "arise_ergo_core",
                                "arise_ergo_core", "record_publisher_node.py")) as f:
@@ -78,7 +78,8 @@ class NamesTest(unittest.TestCase):
         topic = re.search(r"'record_topic', '([^']+)'", node)[1]
         domain = int(re.search(r"'fiware_domain', (\d+)", node)[1])
         self.assertEqual(dds["ddsmodule"]["dds"]["domain"], domain)
-        mapped = dds["ngsild"]["topics"]["rt" + topic]
+        self.assertNotIn("ngsild", dds)  # the stack knows no project's topics
+        mapped = load("fiware", "dds-topics.json")["rt" + topic]
         sub = load("fiware", "subscriptions", "ergorecord.json")
         self.assertEqual(sub["entities"], [{"type": mapped["entityType"],
                                             "id": mapped["entityId"]}])
@@ -120,6 +121,28 @@ class RegisterTableTest(unittest.TestCase):
             register.register_table("crate")
         self.assertIn("1 angle columns are not decimal",
                       " ".join(str(c.args[0]) for c in out.call_args_list))
+
+
+class DdsTopicsTest(unittest.TestCase):
+
+    def register(self, answer):
+        calls = []
+
+        def run(cmd, **kwargs):
+            calls.append(cmd[1])
+            if isinstance(answer, Exception):
+                raise answer
+            return mock.Mock(stdout=answer)
+        with mock.patch.object(register.subprocess, "run", run), mock.patch("builtins.print"):
+            return register.register_dds_topics(), calls
+
+    def test_orion_restarts_only_for_new_topics(self):
+        self.assertEqual(self.register("unchanged\n"), (True, ["exec"]))
+        self.assertEqual(self.register("changed\n"), (True, ["exec", "restart"]))
+
+    def test_a_refusal_is_an_error(self):
+        refused = register.subprocess.CalledProcessError(1, "docker", stderr="refused")
+        self.assertEqual(self.register(refused), (False, ["exec"]))
 
 
 class SubscriptionTest(unittest.TestCase):
