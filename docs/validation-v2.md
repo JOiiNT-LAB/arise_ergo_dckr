@@ -4,6 +4,14 @@ Each phase of v2 is checked with the scripts and the reference runs of
 [the v1 baseline](validation-v1-baseline.md): same fake body, same comparison
 (`validation/compare_summaries.py`), same FIWARE checks. Runs on `ROS_DOMAIN_ID=77`, never 26.
 
+Sections are in the order they were written, each with its date, and are not rewritten: names and
+test counts are those of that day. **State on 2026-12-30:** `orion_bridge`, the arguments
+`use_dds_enabler` and `tenant` and the table `etergodata` are no longer used
+([removal](#orion_bridge-removed-the-dds-enabler-is-the-only-way-to-fiware-2026-12-30)); the only way
+to FIWARE is `record_publisher` → DDS Enabler → `mtarise_ergo.etergorecord`. How it works now is in the
+[README](../README.md). **Never verified on v2:** the RealSense, a person with depth, the real robot arm,
+a 1 h run, Ergo and ARISE v2 together on domain 50.
+
 ## Phase 1: separate modules (Humble)
 
 Measured on 2026-12-19, branch `arise-v2`.
@@ -305,3 +313,16 @@ tables. `e2e_s1` (two cycles): 106.5 s, valid 88.3 s, out of view 18.2 s (about 
 away plus 1 s `body_min_age` on return), RULA >= 5 24.0 s, WARNING 12.0 s and CRITICAL 12.0 s:
 exactly 2 x 6 s each, as the fixture's postures give. `etergodata` and `ergorecord_flat` give the
 same numbers. `e2e_s2` starts at the second `e2e_s1` ends. Tests: 176 (core) + 5 (metrics).
+
+## Grafana: only what is measured; tests and CI (2026-12-30)
+
+- **The dashboard was empty in the browser.** The query of the *Body* menu (`ORDER BY max(time_index)`, since
+  `ce3f7e6`) is refused by CrateDB, so `$body` was empty and so was every panel. The earlier "19/19
+  panels with data" did not show it: `check_grafana_panels.py` put the entity in the queries itself. Fixed;
+  the script now runs the menu's query too (it fails on the old dashboard).
+- Angles, scores and alert are NULL in the queries when their validity flag is false: *Not measured* in the
+  latest values, a gap in the lines. Before, the upright fallback was drawn as a good posture and an alert
+  never sent was shown as a green OK.
+- Seen in Chrome with the fake body (domain 77): values with `posture_from_tf` true; after setting it to
+  false during the run, *Not measured* in the seven latest values, the lines stop, no OK.
+- `fiware/test_fiware.py`: 10 tests without the stack. New workflow `.github/workflows/test.yml`.

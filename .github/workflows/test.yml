@@ -1,0 +1,35 @@
+name: Test
+
+"on":
+  push:
+    branches: [arise-v2]
+  pull_request:
+
+# Without ROS and without the FIWARE stack; the nodes are tested in arise_ergo_core.
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: FIWARE names, tables and registration
+        run: python3 -m unittest discover -v fiware
+
+      - name: Session metrics
+        run: python3 -m unittest discover -v validation
+
+      - name: Launch files and scripts parse
+        run: |
+          python3 -m compileall -q launch fiware validation
+          for f in *.sh validation/*.sh; do bash -n "$f"; done
+
+      - name: Compose files are valid
+        run: |
+          docker compose config -q
+          docker compose -f components/arise_fiware/docker-compose.yml config -q

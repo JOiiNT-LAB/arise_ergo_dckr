@@ -8,13 +8,17 @@ Status without hardware: everything except #8 can be done and verified now
 (fake_body_publisher, local FIWARE stack, local Ollama, FR3 in Gazebo). #4 and #5 still
 need a final run on the real arm.
 
+**State on 2026-12-30.** Done: #1, #3, #6, #7. Partly done: #0, #5. Open: #2, #4, #8, #9. The text of
+each task is the original request: where it names `orion_bridge` or `etergodata`, they no longer exist
+(the data go through `record_publisher` to `ergorecord_flat`).
+
 Order: #7 → #1 → #6 → #3, #2 in parallel, then #4 → #5, then #0, #9; #8 when the FR3 is back.
 
 ---
 
 ## 0. CI on arise-v2 (arise_ergo_core, ros2_arise_v2 submodules)
 
-**Done for arise_ergo_core** (pytest, Python 3.12; not yet run on GitHub). Open: the robot repos, `colcon test`.
+**Done for arise_ergo_core** (pytest, Python 3.12) **and arise_ergo_v2** (FIWARE side, metrics, syntax). Open: the robot repos, `colcon test` in CI.
 
 Read the repos first. arise_ergo_core has `.github/workflows/test.yml`, but it runs only on
 `main`/`main_integration` with Python 3.10; v2 runs Jazzy/Python 3.12. The robot repos have no
@@ -54,6 +58,8 @@ Propose the plan before changing files.
 
 ## 3. Session metrics for operator tests, in arise_ergo_core + arise_ergo_v2
 
+**Done 2026-12-21**: `session_id` and `validation/session_metrics.py` (README, section 7).
+
 Read both first. Per test session I need: share of **time** with RULA >= 5 (time-weighted,
 not row count as in the current Grafana panel), time in each alert level, session duration.
 - Add a `session_id` set at start (parameter or service), carried in `ErgoData` /
@@ -85,6 +91,8 @@ Propose the plan before changing files.
 
 ## 6. Missing measures, in arise_ergo_core
 
+**Done**: flags on 2026-12-21; alerts and dashboard follow them since 2026-12-30.
+
 Today a NaN measured angle is held 2 s (`posture_lib.MEASURE_HOLD`), then the calculator
 silently falls back to the tf/URDF value (trunk and neck upright), so invalid samples look
 valid and low-risk. When the body is lost, publishing just stops.
@@ -93,6 +101,8 @@ operator as out of view when the body is lost, and make scores, dashboard and #3
 invalid samples. Update unit tests. Propose the plan before changing files.
 
 ## 7. Consistent CRITICAL threshold, in arise_ergo_core + arise_ergo_v2
+
+**Done 2026-12-21**: 5 and 6, only in `alert_lib`; test mode reaches CRITICAL.
 
 `ergo_alert_node` defaults `critical_threshold` to 7, `arise_ergo.launch.py` sets 6, the
 test launch sets nothing (so 7), and the two READMEs disagree. Make 6 the default in one

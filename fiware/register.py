@@ -117,7 +117,8 @@ def register_subscriptions(orion):
     headers = {"Content-Type": "application/ld+json", "Accept": "application/json"}
     ok = True
     for path in sorted(glob.glob(os.path.join(HERE, "subscriptions", "*.json"))):
-        sub = json.load(open(path))
+        with open(path) as f:
+            sub = json.load(f)
         status, _ = http("POST", f"{orion}/ngsi-ld/v1/subscriptions", sub, headers)
         if status == 201:
             print(f"subscription {sub['id']}: created")
@@ -148,7 +149,8 @@ def register_dashboards(grafana, auth):
         return False
     ok = True
     for path in sorted(glob.glob(os.path.join(HERE, "dashboards", "*.json"))):
-        dash = json.load(open(path))
+        with open(path) as f:
+            dash = json.load(f)
         dash["id"] = None
         status, answer = http("POST", f"{grafana}/api/dashboards/db",
                               {"dashboard": dash, "folderUid": FOLDER["uid"], "overwrite": True},

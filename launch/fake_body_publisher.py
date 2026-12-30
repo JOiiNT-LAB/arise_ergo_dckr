@@ -15,7 +15,7 @@ than the previous, so their scores differ at any given time.
 The `out_of_view` parameter (s, default 0 = never) makes every body leave the
 view after each posture cycle for that long: no id on /humans/bodies/tracked and
 no tf, as when the detector loses a person. The ergonomic nodes then drop the
-body and the bridges mark it out of view.
+body and record_publisher marks it out of view.
 
 Frame convention (REP-155): body_<body_id> has its origin at the mid point of
 the hips, X forward (out of the body), Y left, Z up; it is parented to the

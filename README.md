@@ -22,7 +22,7 @@ A complete stack for real-time human ergonomic assessment using a RealSense came
 >
 > This project's FIWARE data (subscription, Grafana dashboard) is in [`fiware/`](fiware/) and is
 > registered in the shared stack by [`fiware/register.py`](fiware/register.py), in the
-> CrateDB schema `mtarise_ergo`. `hri_face_detect` is no longer part of the pipeline. v1 is tag `v1.0.0`
+> CrateDB schema `mtarise_ergo`. `hri_face_detect` is no longer part of the pipeline. v1 is tag `v1.0.1`
 > (`main_integration`); [docs/validation-v1-baseline.md](docs/validation-v1-baseline.md) and
 > [docs/validation-v2.md](docs/validation-v2.md) compare the two.
 
@@ -84,7 +84,8 @@ ARISE aims towards making industrial HRI more accessible and cost-effective, in 
 5. [Verify Data in CrateDB](#5-verify-data-in-cratedb)
 6. [Grafana Dashboard](#6-grafana-dashboard)
 7. [Test sessions and metrics](#7-test-sessions-and-metrics)
-8. [Architecture Overview](#architecture-overview)
+8. [Tests](#8-tests)
+9. [Architecture Overview](#architecture-overview)
 
 What changed in v1 (branch `feature/ros4hri-ergo-advisor`, merged into `main_integration` and deleted), why, how it was checked and the known limitations: [docs/BRANCH_NOTES.md](docs/BRANCH_NOTES.md).
 
@@ -157,7 +158,7 @@ With `--test` the synthetic body cycles through seven postures in 42 s, and the 
 
 > **Camera unplugged or reconnected while the container runs?** The container only sees the USB devices present when it started: the RealSense driver then logs `No RealSense devices were found!` in a loop. Run `./stop.sh && ./start.sh`.
 
-The whole pipeline used to require one terminal per node (camera, body detection, RViz2 with 3 manual panel setup steps, the calculator nodes and the bridge to Orion). It's now a single command, run inside the container:
+`start.sh` runs this command inside the container (with the camera it also sets `body_min_age:=4.0`):
 
 ```bash
 ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py
@@ -168,11 +169,12 @@ This ([launch/arise_ergo.launch.py](launch/arise_ergo.launch.py)) starts, in ord
 1. **RealSense camera** (`realsense2_camera`'s `rs_launch.py`) — publishes RGB/depth/pointcloud topics.
 2. **Body tracking** (`hri_body_detect`, upstream [ros4hri/hri_body_detect](https://github.com/ros4hri/hri_body_detect) 3.4.1, built from source: it has no Jazzy release; started as a lifecycle node by this launch file with `use_depth: true`; the RealSense driver runs with `align_depth.enable` so the depth is registered on the colour image) — detects up to five people with MediaPipe and a tracker, and publishes each one under a random body id, `/humans/bodies/<id>/`. It needs `hri_msgs` ≥ 2.3: the image has 2.3.2 from apt.
 3. **RViz2**, pre-loaded with [launch/human_ros4hri.rviz](launch/human_ros4hri.rviz) — Fixed Frame `camera_link`, the `hri_rviz` displays as in v1 (camera image with the 2D skeletons, 3D skeletons, frames of the people) and the TF display, which shows the frames of every tracked body (`body_<id>`, `<link>_<id>`). `hri_rviz` and `libhri` have no Jazzy binary: they are built from source (submodules, humble-devel tags).
-4. **`ergodata_calculator`** — computes joint angles (neck, trunk, arms, elbows, shoulders) and speed, publishing `ergo_data`. Trunk, neck and arms are measured from the 2D skeleton and the aligned depth, relative to a neutral posture reference — see [Posture measurement](#posture-measurement); the other angles come from the detector's body model (tf).
-5. **`rula_calculator`** — runs the RULA (Rapid Upper Limb Assessment) scoring algorithm on `ergo_data`, publishing `rula_score`.
-6. **`reba_calculator`** — runs the REBA (Rapid Entire Body Assessment) scoring algorithm on `ergo_data`, publishing `reba_score`.
-7. **`ergo_alert`** — classifies `rula_score` into alert levels and publishes `ergo_alert` only when the level changes. Thresholds are node parameters: `warning_threshold`, default `5` (RULA "investigate further"), and `critical_threshold`, default **6**. RULA's own action level for "change immediately" is 7, but wrists, shoulder raise and external load are not measured, so the arm part of RULA rarely gets high enough for a 7. The defaults live in one place, `alert_lib.WARNING_THRESHOLD` / `CRITICAL_THRESHOLD`, and no launch file overrides them, so the camera and the test launch use the same values. The 6 is pending review by an ergonomist ([docs/PIANO-v2.md](docs/PIANO-v2.md)).
-8. **`record_publisher`** — at every `ergo_data` sample of the person followed, publishes one `ErgoRecord` (angles, latest RULA and REBA partial scores, alert) for the FIWARE stack: see [section 4](#4-fiware-stack). A score can be at most one calculation cycle older than the angles next to it.
+4. **`body_selector`** — picks the one person to follow (`single_body`, see [ROS4HRI conventions](#ros4hri-conventions)).
+5. **`ergodata_calculator`** — computes joint angles (neck, trunk, arms, elbows, shoulders) and speed, publishing `ergo_data`. Trunk, neck and arms are measured from the 2D skeleton and the aligned depth, relative to a neutral posture reference — see [Posture measurement](#posture-measurement); the other angles come from the detector's body model (tf).
+6. **`rula_calculator`** — runs the RULA (Rapid Upper Limb Assessment) scoring algorithm on `ergo_data`, publishing `rula_score`.
+7. **`reba_calculator`** — runs the REBA (Rapid Entire Body Assessment) scoring algorithm on `ergo_data`, publishing `reba_score`.
+8. **`ergo_alert`** — classifies `rula_score` into alert levels and publishes `ergo_alert` only when the level changes. Thresholds are node parameters: `warning_threshold`, default `5` (RULA "investigate further"), and `critical_threshold`, default **6**. RULA's own action level for "change immediately" is 7, but wrists, shoulder raise and external load are not measured, so the arm part of RULA rarely gets high enough for a 7. The defaults live in one place, `alert_lib.WARNING_THRESHOLD` / `CRITICAL_THRESHOLD`, and no launch file overrides them, so the camera and the test launch use the same values. The 6 is pending review by an ergonomist ([docs/PIANO-v2.md](docs/PIANO-v2.md)).
+9. **`record_publisher`** — at every `ergo_data` sample of the person followed, publishes one `ErgoRecord` (angles, latest RULA and REBA partial scores, alert) for the FIWARE stack: see [section 4](#4-fiware-stack). A score can be at most one calculation cycle older than the angles next to it.
 
 Every ergonomic topic is per person, following the ROS4HRI conventions — see [ROS4HRI conventions](#ros4hri-conventions).
 
@@ -207,7 +209,7 @@ ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py use_rviz:=false
 | Neck flexion and side bending, relative to the trunk | 2D face keypoints: nose below the line of the ears, slope of that line against the shoulders |
 | Arms: elevation, abduction, elbow, outline, midline, relative to the trunk | shoulder, elbow and wrist with the depth, bounded by the arm lengths |
 
-The angles are smoothed; a value missing for less than 2 s keeps the last one; impossible values are dropped. Without a measure (hips out of the image, face hidden for more than 2 s, no posture reference yet) the value comes from the detector's URDF, as before — for trunk and neck that means *upright*, which would look like a valid low-risk sample. So every `ergo_data` sample says which angles are measured: `trunk_valid`, `neck_valid`, `left_arm_valid`, `right_arm_valid` (false = URDF fallback). When a body is lost, `record_publisher` sends one last record with `in_view` and every flag false, so CrateDB shows when the person left the view instead of a plain gap. Metrics must leave out the samples whose flags are false: the Grafana panel *Time at RULA >= 5* does. A score with some angle not measured (`rula_score`'s `valid` false) is a lower bound: it can raise the alert level but not lower it, and the first alert of a body waits for a valid sample or a WARNING. So without depth (`--webcam`) no OK alert is ever sent. A depth image more than 0.2 s away from the skeleton is not used. Trunk twist, shoulder raise and wrists are not measured.
+The angles are smoothed; a value missing for less than 2 s keeps the last one; impossible values are dropped. Without a measure (hips out of the image, face hidden for more than 2 s, no posture reference yet) the value comes from the detector's URDF, as before — for trunk and neck that means *upright*, which would look like a valid low-risk sample. So every `ergo_data` sample says which angles are measured: `trunk_valid`, `neck_valid`, `left_arm_valid`, `right_arm_valid` (false = URDF fallback). When a body is lost, `record_publisher` sends one last record with `in_view` and every flag false, so CrateDB shows when the person left the view instead of a plain gap. Metrics must leave out the samples whose flags are false: `session_metrics.py` and the Grafana dashboard do. A score with some angle not measured (`rula_score`'s `valid` false) is a lower bound: it can raise the alert level but not lower it, and the first alert of a body waits for a valid sample or a WARNING. So without depth (`--webcam`) no OK alert is ever sent. A depth image more than 0.2 s away from the skeleton is not used. Trunk twist, shoulder raise and wrists are not measured.
 
 **Requirements:** the person roughly faces the camera, with hips, shoulders and face in the image. Turned away, part of the flexion is read as side bending.
 
@@ -284,7 +286,7 @@ ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py use_rviz:=
 # Three simulated people, each one posture ahead of the previous
 ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py "body_ids:=['a', 'b', 'c']" single_body:=false
 
-# The same three people, but follow only the nearest: one Orion entity, `operator`
+# The same three people, but follow only the nearest: one entity in FIWARE
 ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py "body_ids:=['a', 'b', 'c']"
 ```
 
@@ -302,7 +304,7 @@ The fixture publishes the body ids on `/humans/bodies/tracked` and, for each bod
 
 Note the pipeline's convention: `left_arm_angle` is the angle between the upper arm and the spine, so **180° means the arm hangs at rest** and small values mean it is raised overhead. `bent 70° reaching` (trunk flexed 70°, arm reaching forward) pushes RULA to 5 and makes `ergo_alert` publish its `warning` level; `bent 70° twisted reaching` adds a 30° trunk twist, reaches RULA 6 and makes it publish `critical`. They are the two to watch when checking that the alert path works: one cycle gives OK → WARNING → CRITICAL → OK.
 
-The fixture publishes no `skeleton2d` and no depth, so `ergodata_calculator` uses the tf values for every angle (the [posture measurement](#posture-measurement) is not exercised): the test launch sets its `posture_from_tf` parameter, so those values count as measured and every validity flag is true. The postures change every 6 s, so RULA muscle use never applies. With `out_of_view:=8.0` the bodies leave the view for 8 s after each cycle: the nodes drop them after 2 s, and the bridges write the `in_view: false` update.
+The fixture publishes no `skeleton2d` and no depth, so `ergodata_calculator` uses the tf values for every angle (the [posture measurement](#posture-measurement) is not exercised): the test launch sets its `posture_from_tf` parameter, so those values count as measured and every validity flag is true. The postures change every 6 s, so RULA muscle use never applies. With `out_of_view:=8.0` the bodies leave the view for 8 s after each cycle: the nodes drop them after 2 s, and `record_publisher` sends the `in_view: false` record.
 
 > Until 2026-10-09 the table read REBA 5 for `bent 70° reaching` and 2 for `walking in place`: `neck_bending_angle` was read with the wrong convention and added a neck side-bending point to every posture.
 
@@ -365,7 +367,11 @@ Every panel reads the view `mtarise_ergo.ergorecord_flat` from [section 5](#5-ve
 | **Neck**, **Trunk** | flexion, frontal/bending and twisting angles over time |
 | **Upper arms**, **Elbows**, **Wrists**, **Shoulders** | left vs right over time (left is always blue, right always orange) |
 | **Movement speed**, **External load** | the two non-angle fields |
-| **Latest samples** | the last 100 raw rows as a table |
+| **Latest samples** | the last 100 samples as a table |
+
+Trunk, neck, arms, elbows, scores and alert are shown only when measured: otherwise the latest values say *Not measured* and the lines have a gap, instead of the upright fallback that would look like a good posture. A Warning or Critical stays visible while the person is in view, even if not measured. Wrists, shoulders and external load are never measured ([Posture measurement](#posture-measurement)): their panels are not a result.
+
+To check the dashboard against the live stack, its *Body* menu included: `python3 validation/check_grafana_panels.py edw7n9k3jc4cge2 urn:ngsi-ld:ErgoRecord:arise_ergo_operator`.
 
 > **Note**: pressing **Save & test** on the CrateDB data source reports an error — CrateDB's SQL parser rejects the probe statement Grafana sends. It is cosmetic: the panel queries themselves work (verified through Grafana's query API against live data).
 
@@ -390,7 +396,20 @@ python3 validation/session_metrics.py --list                       # sessions, s
 python3 validation/session_metrics.py op1_task1                    # table + op1_task1_metrics.csv
 ```
 
-For each person of the session: duration; time valid, invalid (an angle not measured, see the validity flags in [Posture measurement](#posture-measurement)) and out of view; time and share of the valid time with RULA >= 5 (`--threshold`); valid time at each alert level; mean and max RULA. Times are weighted by the time between samples, not by the number of rows, and the invalid samples are left out of the scores. Example with the test fixture (`./start.sh --test out_of_view:=8.0 session_id:=e2e_s1`, two cycles): 106.5 s, 88.3 s valid, 18.2 s out of view, RULA >= 5 for 24.0 s (27.2 % of the valid time), WARNING 12.0 s, CRITICAL 12.0 s. Tests: `python3 -m unittest discover validation`.
+For each person of the session: duration; time valid, invalid (an angle not measured, see the validity flags in [Posture measurement](#posture-measurement)) and out of view; time and share of the valid time with RULA >= 5 (`--threshold`); valid time at each alert level; mean and max RULA. Times are weighted by the time between samples, not by the number of rows, and the invalid samples are left out of the scores. Example with the test fixture (`./start.sh --test out_of_view:=8.0 session_id:=e2e_s1`, two cycles): 106.5 s, 88.3 s valid, 18.2 s out of view, RULA >= 5 for 24.0 s (27.2 % of the valid time), WARNING 12.0 s, CRITICAL 12.0 s.
+
+---
+
+## 8. Tests
+
+| What | Command | Needs |
+|---|---|---|
+| Names, tables and registration on the FIWARE side | `python3 -m unittest discover fiware` | Python only |
+| Session metrics | `python3 -m unittest discover validation` | Python only |
+| Nodes and scoring | in the container: `cd $ROS_WS && colcon test --packages-select arise_ergo_core; colcon test-result --all` | the image |
+| Whole chain | `./start.sh --test`, then `validation/smoke_test.sh` | the image |
+
+The first two run on GitHub at every push to `arise-v2` and on pull requests ([.github/workflows/test.yml](.github/workflows/test.yml)), with a syntax check of launch files, scripts and compose files; `arise_ergo_core` has its own workflow. The image is not built there.
 
 ---
 

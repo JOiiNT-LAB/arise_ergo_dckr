@@ -66,7 +66,7 @@ def compute(rows, threshold=5, max_gap=0.5):
         else:
             m["valid_s"] += covered
             rula = row.get("rula_full")
-            if rula is not None:
+            if rula:  # 0: the record left before the first score
                 rulas.append(rula)
                 if rula >= threshold:
                     m["rula_ge_threshold_s"] += covered

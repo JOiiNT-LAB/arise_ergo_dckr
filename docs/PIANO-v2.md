@@ -1,18 +1,7 @@
 # ARISE Ergo v2: stato e piano per continuare
 
-Aggiornato il 2026-12-21. Da qui in avanti si
-lavora in **`~/Projects/arise_ergo_v2`** (questa cartella). Piano di partenza:
-`~/.claude/plans/sharded-riding-sedgewick.md`.
-
-## Come ripartire
-
-```bash
-code ~/Projects/arise_ergo_v2
-```
-
-Nella nuova sessione di Claude Code: *"leggi docs/PIANO-v2.md e continua"*. Fatti i punti 1, 2, 3
-(webcam) e 5bis (DDS Enabler); i prossimi sono le altre prove del 5bis (corsa lunga, Orion
-riavviato, Ergo + ARISE v2 sul dominio 50).
+Aggiornato il 2026-12-30. Si lavora in **`~/Projects/arise_ergo_v2`** (questa cartella), branch
+`arise-v2`. Come si usa: [README](../README.md). Prove e numeri: [validation-v2.md](validation-v2.md).
 
 ## Regole che valgono sempre
 
@@ -21,109 +10,59 @@ riavviato, Ergo + ARISE v2 sul dominio 50).
   `main_integration` ed è stato cancellato il 2026-12-20). I suoi container (`orion`, `mongodb`,
   `arise_ergo_dckr`, …) non si fermano né si avviano senza chiedere.
 - Prove ROS sempre con **`ROS_DOMAIN_ID=77`**, mai 26.
-- Lo stack FIWARE v1 e `arise_fiware` usano le stesse porte (1026, 3000, 4200, 5432, 8668, 27017):
+- Lo stack FIWARE v1 e `arise_fiware` (submodule `components/arise_fiware`) usano le stesse porte (1026, 3000, 4200, 5432, 8668, 27017):
   mai accesi insieme. Prima di avviare `arise_fiware` controllare `docker ps`.
 - Push, tag, creazione o rinomina di repo su GitHub: **solo con l'ok esplicito dell'utente**.
 - Il `main` di `ergo_pkg_py` (commit di Mario `7c4d925`) resta com'è: niente merge.
 
 ## Dove sta cosa
 
-Stato su GitHub controllato il 2026-12-21; tutti i repo sono pubblici.
+I repo sono pubblici, su GitHub sotto `JOiiNT-LAB/` (tranne quello upstream).
 
-| Cartella | Repo GitHub (`JOiiNT-LAB/…`) | Branch | Stato |
-|---|---|---|---|
-| `~/Projects/arise_ergo_v2` | `arise_ergo_dckr` (rinomina in `arise_ergo` ancora da fare) | `arise-v2` | pushato, allineato |
-| `components/arise_ergo_core` | `arise_ergo_core` (rinominato da `ergo_pkg_py`, il vecchio URL rimanda qui) | `arise-v2` | pushato, allineato; default branch `arise-v2` |
-| `components/arise_ergo_core/arise_ergo_msgs` | dentro `arise_ergo_core` (2026-12-20) | `arise-v2` | pushato col core |
-| `components/hri_body_detect` | `ros4hri/hri_body_detect` | tag 3.4.1 | upstream, invariato |
-| `components/arise_fiware` | `arise_fiware` (condiviso con ARISE v2) | `main` | submodule dal 2026-12-30: un solo download |
+| Cartella | Repo GitHub | Branch |
+|---|---|---|
+| `~/Projects/arise_ergo_v2` | `arise_ergo_dckr` (rinomina in `arise_ergo` ancora da fare) | `arise-v2`; il default del repo è ancora `main_integration` (v1) |
+| `components/arise_ergo_core` | `arise_ergo_core` (era `ergo_pkg_py`), con dentro `arise_ergo_msgs` | `arise-v2` |
+| `components/arise_fiware` | `arise_fiware`, condiviso con ARISE v2 | `main` |
+| `components/hri_body_detect` | `ros4hri/hri_body_detect` | tag 3.4.1, invariato |
+| `components/libhri`, `components/hri_rviz` | upstream ROS4HRI | 2.10.1 e 2.3.0, invariati |
 
-Docker (tutto fermo): immagine `arise_ergo_v2:jazzy` (container `arise_ergo_v2`), stack
-`arise_fiware` (container `fiware_*`, volumi `arise_fiware_*`), baseline v1 (`v1b_*`, immagini
-`arise_ergo_v1b:*`, servono solo per rimisurare la v1).
+Docker: immagine `arise_ergo_v2:jazzy` (container `arise_ergo_v2`), stack `arise_fiware` (container
+`fiware_*`, volumi `arise_fiware_*`), baseline v1 (`v1b_*`, `arise_ergo_v1b:*`, solo per rimisurare la v1).
 
 ## Fatto
 
-- **Fase 0, baseline v1**: [validation-v1-baseline.md](validation-v1-baseline.md), corse e script in
-  `validation/`.
-- **Fase 1, moduli separati**: `arise_ergo_core`, `arise_ergo_msgs`, `arise_fiware`; FIWARE nel
-  tenant `arise_ergo` (schema CrateDB `mtarise_ergo`), registrato da `fiware/register.py`;
-  `hri_face_detect` tolto.
-- **Fase 2, Jazzy**: `Dockerfile.jazzy` (Vulcanexus jazzy 4.5.0), mediapipe 0.10.35; `hri_msgs`,
-  `human_description` da apt; `hri_rviz` tolto e poi rimesso il 2026-12-20 (submodule
-  `libhri` 2.10.1 e `hri_rviz` 2.3.0, compilati dai sorgenti). 161 test, confronto col corpo finto uguale alla v1.
-- **Fase 3, DDS Enabler**: funziona su Jazzy **solo con l'ambiente Vulcanexus**
-  (`/opt/vulcanexus/jazzy/setup.bash`, ora usato da immagine e script). `orion_bridge` resta il
-  default perché il modulo DDS mappa un topic fisso su un'entità con un attributo annidato.
-
-Dettagli e numeri: [validation-v2.md](validation-v2.md).
+- **Base** (2026-12-19/20): moduli separati, ROS 2 Jazzy, DDS Enabler, LLM con l'Ollama dell'host
+  (`gemma4:12b`), prova con una persona e la webcam (senza profondità: busto e collo non misurati).
+- **2026-12-21**: soglie 5 e 6 in un posto solo, validità delle misure, `session_id` e metriche per
+  sessione, reazione del robot agli alert.
+- **2026-12-30**:
+  - alert e robot: un punteggio non misurato non abbassa mai l'alert; il robot resta lento se la persona
+    o la telecamera spariscono; tabella A del REBA corretta;
+  - `orion_bridge` tolto: il DDS Enabler è l'unica via verso FIWARE;
+  - starter kit: `arise_fiware` è un submodule, Quick start in 5 passi, servizi solo su `127.0.0.1`;
+  - Grafana: il menu *Body* era rotto (dashboard vuoto nel browser), corretto; ciò che non è misurato
+    appare come *Not measured*, non più come OK;
+  - test di `fiware/` (anche dominio 50 e topic uguali nei due repo) e CI in questo repo e nel core.
 
 ## Prossimi passi
 
-1. **Decisioni prese il 2026-12-19**:
-   - LLM: Ollama dell'host (systemd, porta 11434) con `gemma4:12b`; servizio `ollama` tolto dal
-     compose (fatto: core `2b8e267`, integratore `63bb376`).
-   - Lettura tf in `ergodata_calculator`: tutti i frame allo stesso istante, fatto e verificato
-     (`v2d-run1..3`: MATCH, nessun campione di transizione; vedi
-     `validation-v2.md`, *Transition samples*).
-   - DDS Enabler: **un obiettivo della v2**, non un'alternativa facoltativa (la v2 esiste per passare
-     a Jazzy *e* al DDS Enabler, allineandosi ad ARISE v2). Fatto il 2026-12-19, punto 5bis.
-2. **Applicare le decisioni** del punto 1, ciascuna con commit suo, e rifare il confronto:
-   ```bash
-   docker compose -f ~/Projects/arise_ergo_v2/components/arise_fiware/docker-compose.yml up -d          # solo se la v1 è spenta
-   cd ~/Projects/arise_ergo_v2 && ROS_DOMAIN_ID=77 docker compose up -d arise_ergo
-   docker exec arise_ergo_v2 bash -c 'source /opt/vulcanexus/jazzy/setup.bash && cd $ROS_WS && colcon build --symlink-install && source install/setup.bash && colcon test --packages-select arise_ergo_core; colcon test-result --all'
-   ROS_DOMAIN_ID=77 validation/record_run.sh arise_ergo_v2 jazzy \
-     /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py validation/<nome> single_body:=true
-   python3 validation/compare_summaries.py validation/v1-run1/summary.json validation/<nome>/summary.json
-   python3 validation/check_grafana_panels.py edw7n9k3jc4cge2 urn:ngsi-ld:ErgoData:operator
-   ```
-   Se cambia la lettura tf, il riferimento non è più la v1 alla lettera: aggiornare il criterio in
-   `validation-v2.md` (stessi punteggi per postura, nessun campione di transizione).
-3. **Prova con una persona vera**, webcam: **fatta il 2026-12-20**
-   (`validation/webcam_run.sh`, `use_dds_enabler:=true`). Corsa `v2e-webcam3` (seduto alla
-   scrivania): un solo corpo per tutta la corsa, 1074 campioni, tutti i pannelli Grafana con dati
-   da entrambe le sorgenti. Busto e collo non misurati (niente profondità). Corretti lungo la
-   strada: frame della webcam non collegato a `camera_link`; `ergodata_calculator` ripubblicava
-   l'ultima posa quando il rilevatore perdeva la persona.
-4. **Pubblicazione su GitHub**, solo con l'ok dell'utente. Stato al 2026-12-21:
-   1. fatto: `JOiiNT-LAB/arise_fiware` creato (pubblico), `main` pushato; `arise_ergo_msgs` sta
-      dentro il repo core, come gli `_msgs` degli altri moduli ARISE;
-   2. fatto a metà: `ergo_pkg_py` → `arise_ergo_core` rinominato. **Da fare**: `arise_ergo_dckr` →
-      `arise_ergo` (il vecchio URL resterà valido grazie al redirect, la cartella v1 continuerà a
-      funzionare);
-   3. fatto per core e fiware (remote già sui nomi nuovi). Dopo la rinomina dell'integratore:
-      `git remote set-url origin https://github.com/JOiiNT-LAB/arise_ergo.git` qui e in
-      `~/Projects/arise_ergo_dckr`;
-   4. fatto: push dei branch `arise-v2` (integratore, core) e `main` (fiware). **Da fare**: i tag
-      `v2.0.0-alpha` (fase 1) e `v2.0.0-beta` (Jazzy), con la nota "RealSense non verificata";
-      oggi ci sono solo `v1.0.0`/`v1.0.1` (integratore) e `v1.0.0` (core);
-   5. fatto il 2026-12-21 sul nome attuale: `git clone --recurse-submodules -b arise-v2
-      https://github.com/JOiiNT-LAB/arise_ergo_dckr.git` funziona da zero, con tutti e quattro i
-      submodule. Da ripetere con `…/arise_ergo.git` dopo la rinomina.
-5. **Prima di usare la v2 al lavoro**: prova con la RealSense (`use_depth:=true`), riferimento di
-   postura (`launch/posture_reference.json`), punteggi su una persona vera. Poi si può passare il
-   lavoro quotidiano da `arise_ergo_dckr` a questa cartella.
-5bis. **DDS Enabler**: **fatto il 2026-12-19**, accanto a `orion_bridge` (`use_dds_enabler:=true`).
-   `record_publisher` pubblica un `ErgoRecord` per campione direttamente sul dominio FIWARE 50;
-   `arise_fiware` ha Orion-LD 1.14.0 con `-wip dds`. Il DDS Router è stato provato e scartato (il
-   DDS Enabler non riceve i tipi). Dettagli in `validation-v2.md`, *DDS Enabler in the pipeline*.
-   Provato solo col corpo finto per pochi minuti. Restano da fare, in ordine:
-   1. prove: corsa lunga (~1 h: campioni persi, memoria), Ergo + ARISE v2 insieme sul dominio 50;
-   2. `register.py` scrive nella tabella interna di QuantumLeap (`doc.md_ets_metadata`): fissare la
-      versione di QuantumLeap in `arise_fiware` e scriverne il motivo;
-   3. test per `fiware/crate_tables.py` (`record_publisher` fatto il 2026-12-30);
-   4. il dominio 50 sta in due posti (default di `record_publisher`, `config-dds.json` di
-      `arise_fiware`): commento incrociato o controllo in `register.py`;
-   5. **deciso il 2026-12-30**: `orion_bridge` tolto, il DDS Enabler è l'unica via (`use_orion`).
-      Riavvio di Orion con la pipeline accesa provato: 0,9 s di buco. Resta la corsa di 1 h;
-   6. la tabella `mtarise_ergo.etergodata` non la legge più nessuno (solo dati di prova): si può
-      cancellare a mano;
-   7. ARISE v2 dovrà pubblicare anch'esso sul dominio 50 (README di `arise_fiware`, sezione DDS).
-   Limiti noti: niente tenant per le entità DDS (stanno nel tenant di default), config DDS fissa
-   (nuovi topic = riavvio di Orion), `-wip dds` è sperimentale, una persona alla volta.
-6. Per ARISE v2 (`~/Projects/ros2_arise_v2`): spostarlo su `arise_fiware` con un suo tenant e un suo
-   `register.py` (README di `arise_fiware`, sezione *Adding a project*). È lavoro di quel repo.
+1. **Prima di usare la v2 al lavoro**, con l'hardware: RealSense (`./start.sh`), riferimento di postura,
+   punteggi su una persona vera. Poi il lavoro quotidiano può passare da `arise_ergo_dckr` a qui.
+2. **DDS**: corsa di ~1 h (campioni persi, memoria); Ergo e ARISE v2 insieme sul dominio 50.
+3. **Installazione da zero** su un altro PC, compresa la costruzione dell'immagine.
+4. **GitHub**, solo con l'ok dell'utente: rinomina `arise_ergo_dckr` → `arise_ergo` (il vecchio URL
+   rimanda al nuovo; poi `git remote set-url origin https://github.com/JOiiNT-LAB/arise_ergo.git` qui e
+   in `~/Projects/arise_ergo_dckr`, e l'URL nel Quick start), tag della v2 con la nota "RealSense non
+   verificata", branch di default.
+5. **ARISE v2** (`~/Projects/ros2_arise_v2`): spostarlo su `arise_fiware` (README di `arise_fiware`,
+   *Adding a project*). È lavoro di quel repo.
+6. La tabella `mtarise_ergo.etergodata` ha solo vecchi dati di prova e non la legge più nessuno: si può
+   cancellare a mano.
+
+Limiti noti del DDS Enabler: niente tenant (entità nel tenant di default), nuovi topic o campi =
+riavvio di Orion-LD, `-wip dds` è sperimentale, una persona alla volta. `fiware/crate_tables.py` scrive
+in una tabella interna di QuantumLeap (`doc.md_ets_metadata`): ricontrollare prima di cambiare versione.
 
 ## CH3, robot collaborativi (ergonomia): cosa resta per la DoA (aggiunto il 2026-12-21)
 

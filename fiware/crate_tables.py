@@ -51,7 +51,9 @@ QL_ATTRS = {"entity_id": ["id", "Text"], "entity_type": ["type", "Text"],
 def fields(msg, msg_dir=MSG_DIR):
     """[(name, type)] of a .msg file, constants and comments left out."""
     out = []
-    for line in open(os.path.join(msg_dir, f"{msg}.msg")):
+    with open(os.path.join(msg_dir, f"{msg}.msg")) as f:
+        lines = f.readlines()
+    for line in lines:
         line = line.split("#")[0].strip()
         if not line or "=" in line:
             continue
