@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Webcam run with a real person (PIANO-v2, punto 3), then checks that the
+# Webcam run with a real person, then checks that the
 # chain reaches Orion-LD, CrateDB and Grafana.
 #
 #   validation/webcam_run.sh <out_dir> [launch args...]

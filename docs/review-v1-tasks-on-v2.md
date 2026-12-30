@@ -8,38 +8,25 @@ Status without hardware: everything except #8 can be done and verified now
 (fake_body_publisher, local FIWARE stack, local Ollama, FR3 in Gazebo). #4 and #5 still
 need a final run on the real arm.
 
-**State on 2026-12-30.** Done: #1, #3, #6, #7. Partly done: #0, #5. Open: #2, #4, #8, #9. The text of
-each task is the original request: where it names `orion_bridge` or `etergodata`, they no longer exist
-(the data go through `record_publisher` to `ergorecord_flat`).
+**State on 2026-12-30.** Done: #1, #3, #6, #7. Partly done: #0, #5. Open: #2, #4, #8, #9. The tasks
+done are cut down to what there is now.
 
-Order: #7 → #1 → #6 → #3, #2 in parallel, then #4 → #5, then #0, #9; #8 when the FR3 is back.
+Order of the open ones: #2 and #4 in parallel, #4 → #5, then #0, #9; #8 when the FR3 is back.
 
 ---
 
 ## 0. CI on arise-v2 (arise_ergo_core, ros2_arise_v2 submodules)
 
-**Done for arise_ergo_core** (pytest, Python 3.12) **and arise_ergo_v2** (FIWARE side, metrics, syntax). Open: the robot repos, `colcon test` in CI.
+**Done** for arise_ergo_core (pytest, Python 3.12) and arise_ergo_v2 (FIWARE side, metrics, syntax), on
+`arise-v2` and on pull requests.
 
-Read the repos first. arise_ergo_core has `.github/workflows/test.yml`, but it runs only on
-`main`/`main_integration` with Python 3.10; v2 runs Jazzy/Python 3.12. The robot repos have no
-CI. Add workflows that run on `arise-v2` and on pull requests: pytest of the ROS-free libs with
-Python 3.12, and where practical `colcon test` in the Jazzy image. Propose the plan before
-changing files.
+Open: the robot repos, which have no CI, and where practical `colcon test` in the Jazzy image. Read the
+repos first and propose the plan before changing files.
 
 ## 1. Starter kit runnable from scratch (D4.6), in arise_ergo_v2
 
-Read the repo first. Goal: a new user on a clean Ubuntu PC with Docker runs the full
-ergonomic chain in test mode (`launch/fake_body_publisher.py`, no camera) by following the
-README only.
-- `start.sh` always runs `arise_ergo.launch.py`; add `./start.sh --test` that runs
-  `arise_ergo_test.launch.py`, and make `stop.sh` stop both.
-- Rewrite the README Quick start as numbered steps: prerequisites with versions, clone with
-  `--recursive`, clone `arise_fiware` next to it, `.env`, build, run, expected output (topics
-  under `/humans/bodies/<id>/`, Grafana at localhost:3000, how to see an alert).
-- **Done**: `validation/smoke_test.sh`: checks that `ergo_data`, `rula_score` and `ergo_alert`
-  publish within 60 s, exits 0/1.
-**Done 2026-12-30**: README Quick start in steps, `arise_fiware` as a submodule.
-Depends on #7 (a fake posture that reaches CRITICAL). Propose the plan before changing files.
+**Done 2026-12-30.** `./start.sh --test` runs the whole chain without a camera, `validation/smoke_test.sh`
+checks it, the README has a Quick start in steps, and `arise_fiware` comes with the clone. Not tried on a clean PC.
 
 ## 2. Intent recognition benchmark, in arise_llm_app
 
@@ -60,15 +47,8 @@ Propose the plan before changing files.
 
 **Done 2026-12-21**: `session_id` and `validation/session_metrics.py` (README, section 7).
 
-Read both first. Per test session I need: share of **time** with RULA >= 5 (time-weighted,
-not row count as in the current Grafana panel), time in each alert level, session duration.
-- Add a `session_id` set at start (parameter or service), carried in `ErgoData` /
-  `ErgoRecord` and in the NGSI-LD entity. `orion_bridge.FIELDS` is a fixed float list, so it
-  needs to handle a string; `fiware_ergo/crate_tables.py` derives columns from the .msg files.
-- A script `validation/session_metrics.py` that queries CrateDB (`etergodata`, and
-  `etergorecord`/`ergorecord_flat` when the DDS path is used) for one session and writes a
-  CSV and a summary table. Exclude invalid samples (#6).
-Propose the plan before changing files.
+It gives the share of time (not of rows) with RULA >= 5, the time at each alert level and the duration, and leaves
+the invalid samples out.
 
 ## 4. Pause/resume the robot, in arise_arm_controller
 
@@ -93,21 +73,12 @@ Propose the plan before changing files.
 
 **Done**: flags on 2026-12-21; alerts and dashboard follow them since 2026-12-30.
 
-Today a NaN measured angle is held 2 s (`posture_lib.MEASURE_HOLD`), then the calculator
-silently falls back to the tf/URDF value (trunk and neck upright), so invalid samples look
-valid and low-risk. When the body is lost, publishing just stops.
-Add validity flags in `ErgoData` (per angle group) and in the NGSI-LD entity, mark the
-operator as out of view when the body is lost, and make scores, dashboard and #3 exclude
-invalid samples. Update unit tests. Propose the plan before changing files.
+`ErgoData` and `RULAScore` say what was measured; a lost person is marked out of view; metrics and dashboard
+leave out what is not measured (Grafana draws the estimates in grey), and an alert is never lowered by it.
 
 ## 7. Consistent CRITICAL threshold, in arise_ergo_core + arise_ergo_v2
 
 **Done 2026-12-21**: 5 and 6, only in `alert_lib`; test mode reaches CRITICAL.
-
-`ergo_alert_node` defaults `critical_threshold` to 7, `arise_ergo.launch.py` sets 6, the
-test launch sets nothing (so 7), and the two READMEs disagree. Make 6 the default in one
-place, remove the override, document why in the README, add a test. Also add a
-`fake_body_publisher` posture that reaches RULA >= 6, so test mode shows CRITICAL.
 
 ## 8. FR3 hand-eye verification (needs the real FR3)
 

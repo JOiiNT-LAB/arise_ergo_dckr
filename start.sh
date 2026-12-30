@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts the shared FIWARE stack (if it is not running yet), registers this project's
-# subscription and dashboard there, starts the ROS container and launches the
+# DDS topic, table, subscription and dashboard there, starts the ROS container and launches the
 # ergonomics pipeline in the foreground. Ctrl+C stops the pipeline; the containers
 # stay up (./stop.sh).
 #
@@ -66,7 +66,7 @@ docker compose up -d --no-build arise_ergo
 docker exec arise_ergo_v2 bash -c '[ -f $ROS_WS/install/setup.bash ] || {
   source /opt/vulcanexus/jazzy/setup.bash && cd $ROS_WS && colcon build --symlink-install; }'
 
-# Subscription and dashboard (waits up to 60 s for Orion-LD and Grafana).
+# DDS topic, table, subscription and dashboard (waits up to 60 s for Orion-LD and Grafana).
 python3 fiware_ergo/register.py || echo "FIWARE registration failed: no history in Grafana" >&2
 
 if [ -z "${NO_BROWSER:-}" ] && command -v xdg-open >/dev/null; then

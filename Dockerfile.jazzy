@@ -2,7 +2,7 @@
 # ARISE Ergo v2: ROS 2 Jazzy (Vulcanexus), Ubuntu 24.04, Python 3.12
 # ============================================================
 # Image arise_ergo_v2:jazzy, container arise_ergo_v2 (service arise_ergo in docker-compose.yml).
-# ARISE Ergo v1 (Humble) is tag v1.0.0.
+# ARISE Ergo v1 (Humble) is tag v1.0.1.
 #
 # Third-party ROS packages come from apt (ros-jazzy-*) wherever they are released. Built from the
 # workspace (no Jazzy binary; upstream humble-devel tags, unchanged): hri_body_detect 3.4.1,

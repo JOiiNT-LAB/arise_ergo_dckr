@@ -6,14 +6,13 @@ Aggiornato il 2026-12-30. Si lavora in **`~/Projects/arise_ergo_v2`** (questa ca
 ## Regole che valgono sempre
 
 - **`~/Projects/arise_ergo_dckr` non si tocca**: è la v1 di lavoro quotidiano (branch
-  `main_integration`, tag `v1.0.0`; `feature/ros4hri-ergo-advisor` era già unito in
-  `main_integration` ed è stato cancellato il 2026-12-20). I suoi container (`orion`, `mongodb`,
+  `main_integration`, tag `v1.0.1`). I suoi container (`orion`, `mongodb`,
   `arise_ergo_dckr`, …) non si fermano né si avviano senza chiedere.
 - Prove ROS sempre con **`ROS_DOMAIN_ID=77`**, mai 26.
 - Lo stack FIWARE v1 e `arise_fiware` (submodule `components/arise_fiware`) usano le stesse porte (1026, 3000, 4200, 5432, 8668, 27017):
   mai accesi insieme. Prima di avviare `arise_fiware` controllare `docker ps`.
 - Push, tag, creazione o rinomina di repo su GitHub: **solo con l'ok esplicito dell'utente**.
-- Il `main` di `ergo_pkg_py` (commit di Mario `7c4d925`) resta com'è: niente merge.
+- Il `main` di `arise_ergo_core` (commit di Mario `7c4d925`) resta com'è: niente merge.
 
 ## Dove sta cosa
 
@@ -22,7 +21,7 @@ I repo sono pubblici, su GitHub sotto `JOiiNT-LAB/` (tranne quello upstream).
 | Cartella | Repo GitHub | Branch |
 |---|---|---|
 | `~/Projects/arise_ergo_v2` | `arise_ergo_dckr` (rinomina in `arise_ergo` ancora da fare) | `arise-v2`; il default del repo è ancora `main_integration` (v1) |
-| `components/arise_ergo_core` | `arise_ergo_core` (era `ergo_pkg_py`), con dentro `arise_ergo_msgs` | `arise-v2` |
+| `components/arise_ergo_core` | `arise_ergo_core`, con dentro `arise_ergo_msgs` | `arise-v2` |
 | `components/arise_fiware` | `arise_fiware`, condiviso con ARISE v2 | `main` |
 | `components/hri_body_detect` | `ros4hri/hri_body_detect` | tag 3.4.1, invariato |
 | `components/libhri`, `components/hri_rviz` | upstream ROS4HRI | 2.10.1 e 2.3.0, invariati |
@@ -42,10 +41,12 @@ Docker: immagine `arise_ergo_v2:jazzy` (container `arise_ergo_v2`), stack `arise
   - `orion_bridge` tolto: il DDS Enabler è l'unica via verso FIWARE;
   - starter kit: `arise_fiware` è un submodule, Quick start in 5 passi, servizi solo su `127.0.0.1`;
   - Grafana: il menu *Body* era rotto (dashboard vuoto nel browser), corretto; ciò che non è misurato
-    appare come *Not measured*, non più come OK;
+    appare come *Not measured* o come stima in grigio, non più come OK;
+  - il campione vecchio che Orion-LD rimanda a ogni avvio non falsa più le sessioni;
+  - webcam riprovata con una persona: dati fino a Grafana, tutti stimati (manca la profondità);
   - `arise_fiware` ed Ergo non conoscono l'interno l'uno dell'altro: `register.py` consegna topic DDS e
     tipi della tabella con i comandi `dds-topics` e `typed-table` dello stack; in comune restano il
-    dominio 50, le porte e i nomi dei container;
+    dominio 50, le porte e i nomi dei container. Le cose di Ergo per lo stack sono in `fiware_ergo/`;
   - test di `fiware_ergo/` e CI in questo repo e nel core.
 
 ## Prossimi passi

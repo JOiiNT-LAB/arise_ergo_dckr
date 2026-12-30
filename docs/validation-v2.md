@@ -5,7 +5,7 @@ Each phase of v2 is checked with the scripts and the reference runs of
 (`validation/compare_summaries.py`), same FIWARE checks. Runs on `ROS_DOMAIN_ID=77`, never 26.
 
 Sections are in the order they were written, each with its date, and are not rewritten: names and
-test counts are those of that day. **State on 2026-12-30:** `orion_bridge`, the arguments
+test counts are those of that day (only the folder `fiware/` has its new name, `fiware_ergo/`). **State on 2026-12-30:** `orion_bridge`, the arguments
 `use_dds_enabler` and `tenant` and the table `etergodata` are no longer used
 ([removal](#orion_bridge-removed-the-dds-enabler-is-the-only-way-to-fiware-2026-12-30)); the only way
 to FIWARE is `record_publisher` → DDS Enabler → `mtarise_ergo.etergorecord`. How it works now is in the
