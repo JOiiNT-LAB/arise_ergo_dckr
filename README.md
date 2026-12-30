@@ -21,8 +21,8 @@ A complete stack for real-time human ergonomic assessment using a RealSense came
 > | FIWARE stack, shared with ARISE v2 | `JOiiNT-LAB/arise_fiware` | not a submodule: a checkout next to this one (`../arise_fiware`) |
 >
 > This project's FIWARE data (subscription, Grafana dashboard) is in [`fiware/`](fiware/) and is
-> registered in the shared stack by [`fiware/register.py`](fiware/register.py), in the NGSI-LD
-> tenant `arise_ergo`. `hri_face_detect` is no longer part of the pipeline. v1 is tag `v1.0.0`
+> registered in the shared stack by [`fiware/register.py`](fiware/register.py), in the
+> CrateDB schema `mtarise_ergo`. `hri_face_detect` is no longer part of the pipeline. v1 is tag `v1.0.0`
 > (`main_integration`); [docs/validation-v1-baseline.md](docs/validation-v1-baseline.md) and
 > [docs/validation-v2.md](docs/validation-v2.md) compare the two.
 
@@ -120,7 +120,7 @@ With `--test` the synthetic body cycles through seven postures in 42 s, and the 
 
 > **Camera unplugged or reconnected while the container runs?** The container only sees the USB devices present when it started: the RealSense driver then logs `No RealSense devices were found!` in a loop. Run `./stop.sh && ./start.sh`.
 
-The whole pipeline used to require one terminal per node (camera, body detection, RViz2 with 3 manual panel setup steps, the calculator nodes and the Orion bridge). It's now a single command, run inside the container:
+The whole pipeline used to require one terminal per node (camera, body detection, RViz2 with 3 manual panel setup steps, the calculator nodes and the bridge to Orion). It's now a single command, run inside the container:
 
 ```bash
 ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py
@@ -135,7 +135,7 @@ This ([launch/arise_ergo.launch.py](launch/arise_ergo.launch.py)) starts, in ord
 5. **`rula_calculator`** — runs the RULA (Rapid Upper Limb Assessment) scoring algorithm on `ergo_data`, publishing `rula_score`.
 6. **`reba_calculator`** — runs the REBA (Rapid Entire Body Assessment) scoring algorithm on `ergo_data`, publishing `reba_score`.
 7. **`ergo_alert`** — classifies `rula_score` into alert levels and publishes `ergo_alert` only when the level changes. Thresholds are node parameters: `warning_threshold`, default `5` (RULA "investigate further"), and `critical_threshold`, default **6**. RULA's own action level for "change immediately" is 7, but wrists, shoulder raise and external load are not measured, so the arm part of RULA rarely gets high enough for a 7. The defaults live in one place, `alert_lib.WARNING_THRESHOLD` / `CRITICAL_THRESHOLD`, and no launch file overrides them, so the camera and the test launch use the same values. The 6 is pending review by an ergonomist ([docs/PIANO-v2.md](docs/PIANO-v2.md)).
-8. **`orion_bridge`** — in the NGSI-LD tenant `arise_ergo` (launch argument `tenant`), sends the `ergo_data` fields, the latest RULA/REBA partial scores (`rula_*`, `reba_*`) and the alert state (`alert_level`, `alert_description`) to the FIWARE Orion-LD context broker, one NGSI-LD entity per body: `urn:ngsi-ld:ErgoData:<body_id>`. The scores are merged into each `ergo_data` sample, so a score can be at most one calculation cycle older than the angles next to it.
+8. **`record_publisher`** — at every `ergo_data` sample of the person followed, publishes one `ErgoRecord` (angles, latest RULA and REBA partial scores, alert) for the FIWARE stack: see [section 4](#4-fiware-stack). A score can be at most one calculation cycle older than the angles next to it.
 
 Every ergonomic topic is per person, following the ROS4HRI conventions — see [ROS4HRI conventions](#ros4hri-conventions).
 
@@ -147,9 +147,8 @@ Launch arguments:
 | `use_camera` | `true` | Set to `false` to skip the RealSense driver and feed the detector from something else (a rosbag, or a video republished on `/camera/camera/color/image_raw`, `.../color/camera_info`, `/camera/camera/aligned_depth_to_color/image_raw` and `.../aligned_depth_to_color/camera_info`). |
 | `use_depth` | `true` | `hri_body_detect` reads the aligned depth. `false` for a camera without depth (e.g. a webcam through `v4l2_camera`): position estimated from the face, angles may differ from the RealSense ones. |
 | `use_webcam`, `webcam_device` | `false`, `/dev/video0` | A plain USB webcam (`v4l2_camera`, 640x480, approximate intrinsics in [launch/webcam_640x480.yaml](launch/webcam_640x480.yaml)) on the RealSense colour topics, with `camera_link` added; with `use_camera:=false use_depth:=false`, as `./start.sh --webcam` does. Without depth the validity flags stay false. |
-| `use_orion` | `true` | Set to `false` to skip `orion_bridge`, so a test does not write to Orion-LD. |
-| `tenant` | `arise_ergo` | NGSI-LD tenant of `orion_bridge`; empty for Orion's default tenant (v1). Change it together with `fiware/` (see [section 4](#4-fiware-stack)). |
-| `single_body` | `true` | Follow **one person only**: `body_selector` picks the body nearest to the camera and the nodes follow `/humans/bodies/selected` instead of `/humans/bodies/tracked`; `orion_bridge` writes it to the single entity `urn:ngsi-ld:ErgoData:operator`, whatever id the tracker gives it. Set to `false` to follow everybody, one entity per tracker id (see [ROS4HRI conventions](#ros4hri-conventions)). |
+| `use_orion` | `true` | Set to `false` to skip `record_publisher`, so a test does not write to FIWARE. |
+| `single_body` | `true` | Follow **one person only**: `body_selector` picks the body nearest to the camera and the nodes follow `/humans/bodies/selected` instead of `/humans/bodies/tracked`; in FIWARE they are the single entity `urn:ngsi-ld:ErgoRecord:arise_ergo_operator`, whatever id the tracker gives them. Set to `false` to follow everybody: topics per person, **nothing sent to FIWARE** (see [ROS4HRI conventions](#ros4hri-conventions)). |
 | `body_min_age` | `1.0` | Seconds a body id must be tracked before the ergonomic nodes act on it; raise it to filter ids that live for a fraction of a second. |
 | `use_llm` | `false` | Set to `true` to start `ergo_advisor` (see [Local LLM advisor](#local-llm-advisor-optional)). |
 | `use_robot_reaction` | `false` | Set to `true` to start `ergo_robot_reaction`: when the worst alert among the tracked bodies enters CRITICAL it calls ARISE's `/stop_sequence` (`std_srvs/Trigger`); on WARNING it slows the robot (`speed_scale` 0.5 of ARISE's `/ik_trajectory_node`, back to 1 on OK); a person lost from view while not OK keeps the robot slow until someone newly seen gets a level, and so does a detector silent for 2 s (camera unplugged); both requests are repeated until the robot confirms, and the operator is told if it does not within 1 s; on every change it publishes a text for the operator on `/operator_notice` (`std_msgs/String`), shown in ARISE's operator web page (`arise_operator_web`). The robot must be on the same ROS domain: start Ergo with `ROS_DOMAIN_ID=30` (ARISE v2's). |
@@ -171,7 +170,7 @@ ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py use_rviz:=false
 | Neck flexion and side bending, relative to the trunk | 2D face keypoints: nose below the line of the ears, slope of that line against the shoulders |
 | Arms: elevation, abduction, elbow, outline, midline, relative to the trunk | shoulder, elbow and wrist with the depth, bounded by the arm lengths |
 
-The angles are smoothed; a value missing for less than 2 s keeps the last one; impossible values are dropped. Without a measure (hips out of the image, face hidden for more than 2 s, no posture reference yet) the value comes from the detector's URDF, as before — for trunk and neck that means *upright*, which would look like a valid low-risk sample. So every `ergo_data` sample says which angles are measured: `trunk_valid`, `neck_valid`, `left_arm_valid`, `right_arm_valid` (false = URDF fallback). When a body is lost, `orion_bridge` and `record_publisher` send one last update with `in_view` and every flag false, so CrateDB shows when the person left the view instead of a plain gap. Metrics must leave out the samples whose flags are false: the Grafana panel *Time at RULA >= 5* does. A score with some angle not measured (`rula_score`'s `valid` false) is a lower bound: it can raise the alert level but not lower it, and the first alert of a body waits for a valid sample or a WARNING. So without depth (`--webcam`) no OK alert is ever sent. A depth image more than 0.2 s away from the skeleton is not used. Trunk twist, shoulder raise and wrists are not measured.
+The angles are smoothed; a value missing for less than 2 s keeps the last one; impossible values are dropped. Without a measure (hips out of the image, face hidden for more than 2 s, no posture reference yet) the value comes from the detector's URDF, as before — for trunk and neck that means *upright*, which would look like a valid low-risk sample. So every `ergo_data` sample says which angles are measured: `trunk_valid`, `neck_valid`, `left_arm_valid`, `right_arm_valid` (false = URDF fallback). When a body is lost, `record_publisher` sends one last record with `in_view` and every flag false, so CrateDB shows when the person left the view instead of a plain gap. Metrics must leave out the samples whose flags are false: the Grafana panel *Time at RULA >= 5* does. A score with some angle not measured (`rula_score`'s `valid` false) is a lower bound: it can raise the alert level but not lower it, and the first alert of a body waits for a valid sample or a WARNING. So without depth (`--webcam`) no OK alert is ever sent. A depth image more than 0.2 s away from the skeleton is not used. Trunk twist, shoulder raise and wrists are not measured.
 
 **Requirements:** the person roughly faces the camera, with hips, shoulders and face in the image. Turned away, part of the flexion is read as side bending.
 
@@ -208,11 +207,11 @@ Like the ROS4HRI messages, every ergonomic message starts with a `std_msgs/Heade
 
 `speed` is how far `body_<body_id>` moved in the horizontal plane of a fixed frame since the previous cycle (mm per 0.1 s cycle). The body frame follows the person, so the fixed frame is a parameter of `ergodata_calculator`, `reference_frame` (default `camera_link`, which `hri_body_detect`'s camera frame hangs from); if that frame is not available, `speed` is 0 and the rest of the sample is still published.
 
-Every node follows `/humans/bodies/tracked` and creates or removes the per-body publishers and subscriptions as people come and go (a body is dropped after 2 s of absence, so a missed detection does not cause churn). Several people are therefore handled at once. A new id is acted upon only after it has been tracked for `body_min_age` seconds (parameter of every ergonomic node, default `1.0`; `0` reacts at first sight): a tracker can emit ids that live for a fraction of a second, and without the filter each one would create topics and an Orion entity for a person that was never there. On a test clip with two people walking, it cut the bodies created in 40 s from 21 to 10. The fixture's bodies therefore appear one second after launch. Upstream `hri_body_detect` follows several people at once, each under its own random id (the JOiiNT fork this project used before forced every track to `default`, so only one person could be followed). Its ids are not stable: on short test clips the tracker lost and re-created a person every few seconds, so in a real shift expect a new entity whenever someone leaves the view and returns. The test fixture can simulate several people (`body_ids` below).
+Every node follows `/humans/bodies/tracked` and creates or removes the per-body publishers and subscriptions as people come and go (a body is dropped after 2 s of absence, so a missed detection does not cause churn). Several people are therefore handled at once. A new id is acted upon only after it has been tracked for `body_min_age` seconds (parameter of every ergonomic node, default `1.0`; `0` reacts at first sight): a tracker can emit ids that live for a fraction of a second, and without the filter each one would create topics for a person that was never there. On a test clip with two people walking, it cut the bodies created in 40 s from 21 to 10. The fixture's bodies therefore appear one second after launch. Upstream `hri_body_detect` follows several people at once, each under its own random id (the JOiiNT fork this project used before forced every track to `default`, so only one person could be followed). Its ids are not stable: on short test clips the tracker lost and re-created a person every few seconds, so in a real shift expect a new id whenever someone leaves the view and returns. The test fixture can simulate several people (`body_ids` below).
 
-**One person at a time (`single_body`, default).** Because those ids change, one operator in front of the camera would otherwise leave a trail of Orion entities and CrateDB `entity_id`s. `body_selector` ([body_selector_node.py](components/arise_ergo_core/arise_ergo_core/arise_ergo_core/body_selector_node.py)) reads `/humans/bodies/tracked` and publishes on `/humans/bodies/selected` a list with at most one id: the body nearest to the camera (distance of `body_<id>` from `reference_frame`, default `camera_link`). It keeps that body for as long as it stays tracked, and picks again only when it has been gone for more than `switch_timeout` seconds (default 2); a choice is made once the candidates have been there for `settle_time` (0.5 s), so their tf frames have arrived. The ergonomic nodes take their ids from the `tracked_topic` parameter, and `orion_bridge` has `entity_name`: `arise_ergo.launch.py` sets them to `/humans/bodies/selected` and `operator`. The upstream detector is not touched. A second person in view is ignored unless they are nearer than the one followed when it is lost; with `single_body:=false` every tracked id gets its own topics and entity, as before.
+**One person at a time (`single_body`, default).** Because those ids change, one operator in front of the camera would otherwise be a new person at every change. `body_selector` ([body_selector_node.py](components/arise_ergo_core/arise_ergo_core/arise_ergo_core/body_selector_node.py)) reads `/humans/bodies/tracked` and publishes on `/humans/bodies/selected` a list with at most one id: the body nearest to the camera (distance of `body_<id>` from `reference_frame`, default `camera_link`). It keeps that body for as long as it stays tracked, and picks again only when it has been gone for more than `switch_timeout` seconds (default 2); a choice is made once the candidates have been there for `settle_time` (0.5 s), so their tf frames have arrived. The ergonomic nodes take their ids from the `tracked_topic` parameter, which the launch files set to `/humans/bodies/selected`. The upstream detector is not touched. A second person in view is ignored unless they are nearer than the one followed when it is lost; with `single_body:=false` every tracked id gets its own topics, and nothing is sent to FIWARE (the record is one topic, for one person).
 
-`orion_bridge` also subscribes to `rula_score`, `reba_score` and `ergo_alert` of every body, to mirror them into Orion-LD next to the angles. Body ids are transient tracks. Moving the topics to the person namespace (`/humans/persons/<person_id>/`, stable identity across a shift) would require a person manager such as `hri_person_manager` in the pipeline.
+Body ids are transient tracks. Moving the topics to the person namespace (`/humans/persons/<person_id>/`, stable identity across a shift) would require a person manager such as `hri_person_manager` in the pipeline.
 
 ### Local LLM advisor (optional)
 
@@ -233,10 +232,10 @@ Node parameters: `llm_url` (default `http://127.0.0.1:11434`), `model` (`gemma4:
 
 ### Testing without a camera
 
-[launch/arise_ergo_test.launch.py](launch/arise_ergo_test.launch.py) runs the same node chain with [launch/fake_body_publisher.py](launch/fake_body_publisher.py) in place of the RealSense camera and `hri_body_detect`. Use it to exercise the calculators, the alert node and the Orion bridge on a machine with no RealSense attached:
+[launch/arise_ergo_test.launch.py](launch/arise_ergo_test.launch.py) runs the same node chain with [launch/fake_body_publisher.py](launch/fake_body_publisher.py) in place of the RealSense camera and `hri_body_detect`. Use it to exercise the calculators, the alert node and the way to FIWARE on a machine with no RealSense attached:
 
 ```bash
-# Full chain, synthetic body, data all the way to Orion-LD
+# Full chain, synthetic body, data all the way to Grafana
 ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py
 
 # ROS2 side only, no FIWARE stack needed
@@ -246,10 +245,10 @@ ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py use_orion:
 ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py use_rviz:=true
 
 # Three simulated people, each one posture ahead of the previous
-ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py "body_ids:=['a', 'b', 'c']"
+ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py "body_ids:=['a', 'b', 'c']" single_body:=false
 
 # The same three people, but follow only the nearest: one Orion entity, `operator`
-ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py "body_ids:=['a', 'b', 'c']" single_body:=true
+ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo_test.launch.py "body_ids:=['a', 'b', 'c']"
 ```
 
 The fixture publishes the body ids on `/humans/bodies/tracked` and, for each body, the 15 `<link>_<body_id>` tf frames the calculator looks up, cycling through seven postures (6s each, `posture_duration` parameter) chosen to cross the alert thresholds. As in REP-155, each `body_<body_id>` frame has its origin between the hips and is parented to the camera frame (`camera_link`), 2.5 m in front of it; walking in place moves the body frame itself, like a real tracker. The joint angles it produces are exact by construction, and every angle is kept a few degrees away from the RULA/REBA band limits, so the scores below are a reliable regression check:
@@ -282,44 +281,31 @@ colcon build --symlink-install --packages-select arise_ergo_msgs arise_ergo_core
 
 ## 4. FIWARE Stack
 
-The stack is the shared [`arise_fiware`](https://github.com/JOiiNT-LAB/arise_fiware) repository (one Orion-LD, QuantumLeap, CrateDB and Grafana for all ARISE projects, each in its own NGSI-LD tenant); its README lists the services and ports. Nothing of this project is built into it: [`fiware/register.py`](fiware/register.py), run by `start.sh`, sends this project's data over HTTP at every start (idempotent):
+The stack is the shared [`arise_fiware`](https://github.com/JOiiNT-LAB/arise_fiware) repository (one Orion-LD, QuantumLeap, CrateDB and Grafana for all ARISE projects); its README lists the services and ports. The data gets there over DDS, as in ARISE v2, with no HTTP from the nodes:
 
-- the CrateDB tables `mtarise_ergo.etergodata` and `mtarise_ergo.etergorecord`, typed from the message files ([fiware/crate_tables.py](fiware/crate_tables.py)): left to QuantumLeap, the angles would become integer columns and lose their decimals; and the view `ergorecord_flat`;
-- the subscription [fiware/subscriptions/ergodata.json](fiware/subscriptions/ergodata.json), created in the tenant `arise_ergo`: Orion-LD notifies QuantumLeap of every `ErgoData` update, and QuantumLeap writes it to CrateDB. If Orion paused it (three failed notifications, e.g. while QuantumLeap was down), it is resumed; `arise_fiware` also resumes paused subscriptions whenever QuantumLeap starts;
-- the subscription [fiware/subscriptions/dds/ergorecord.json](fiware/subscriptions/dds/ergorecord.json), in the default tenant (see *DDS Enabler* below);
-- the dashboard [fiware/dashboards/AriseDashboard.json](fiware/dashboards/AriseDashboard.json), in the Grafana folder *ARISE Ergo*; its *Source* selector picks `orion_bridge` or the DDS Enabler.
+- `record_publisher` publishes one `arise_ergo_msgs/ErgoRecord` per `ergo_data` sample on `/arise_ergo/operator/ergo_record`, **on the FIWARE DDS domain 50** (a second ROS context; the pipeline stays on its domain). Needs `single_body:=true` (default).
+- Orion-LD's DDS Enabler maps that topic (`arise_fiware`'s `dds/config-dds.json`) to the entity `urn:ngsi-ld:ErgoRecord:arise_ergo_operator`, attribute `ergoRecord`, in the default tenant (the Enabler has no tenant).
+- The subscription [fiware/subscriptions/ergorecord.json](fiware/subscriptions/ergorecord.json) sends it to QuantumLeap with `fiware-service: arise_ergo`, so the rows land in the CrateDB table `mtarise_ergo.etergorecord`; the view `ergorecord_flat` gives every field its own column.
 
-```bash
-python3 fiware/register.py            # by hand; --tenant '' for Orion's default tenant
-curl -s -H 'NGSILD-Tenant: arise_ergo' http://localhost:1026/ngsi-ld/v1/subscriptions | python3 -m json.tool
-```
+If the fields of `ErgoRecord` change, restart Orion-LD: it keeps the message types in memory. Not through a DDS Router, which keeps the type information from the Enabler ([docs/validation-v2.md](docs/validation-v2.md#dds-enabler-in-the-pipeline-2026-12-19)).
 
-The tenant appears in three places that must agree: `orion_bridge`'s `tenant` launch argument, `receiverInfo` (`fiware-service`) in the subscription, and the schema `mtarise_ergo` in the dashboard queries.
-
-### DDS Enabler (`use_dds_enabler:=true`)
-
-The second way into FIWARE, the one ARISE v2 uses too: no HTTP from this project, Orion-LD's DDS Enabler reads a topic.
-
-- `record_publisher` publishes, at every `ergo_data` sample of the person followed, one `arise_ergo_msgs/ErgoRecord` (angles, RULA, REBA, alert) on `/arise_ergo/operator/ergo_record`, **on the FIWARE DDS domain 50** (a second ROS context; the pipeline stays on its domain). Needs `single_body:=true`.
-- `arise_fiware`'s Orion-LD maps that topic to the entity `urn:ngsi-ld:ErgoRecord:arise_ergo_operator` (attribute `ergoRecord`, the whole message) in the **default tenant**: the DDS Enabler has no tenant. The subscription there sends it to QuantumLeap with `fiware-service: arise_ergo`, so the rows land in `mtarise_ergo.etergorecord`; the view `ergorecord_flat` gives them `etergodata`'s column names for the dashboard.
-- `orion_bridge` (`use_orion`, default on) and the DDS Enabler can run together: on the fake body they give the same rows.
+[`fiware/register.py`](fiware/register.py), run by `start.sh`, prepares the stack at every start (idempotent): the table and the view, typed from the message files ([fiware/crate_tables.py](fiware/crate_tables.py); left to QuantumLeap, the angles would become integers and lose their decimals), the subscription (resumed if Orion paused it), and the dashboard [fiware/dashboards/AriseDashboard.json](fiware/dashboards/AriseDashboard.json), in the Grafana folder *ARISE Ergo*.
 
 ```bash
-ros2 launch /home/ros_user/catkin_ws/launch/arise_ergo.launch.py use_dds_enabler:=true
+python3 fiware/register.py            # by hand
+curl -s http://localhost:1026/ngsi-ld/v1/subscriptions | python3 -m json.tool
 ```
-
-Not through a DDS Router, which keeps the type information from the Enabler; details in [docs/validation-v2.md](docs/validation-v2.md#dds-enabler-in-the-pipeline-2026-12-19). [fiware/orionld/config-dds.json](fiware/orionld/config-dds.json) is the configuration used for the first tests (phase 3); the one in use is `arise_fiware`'s `dds/config-dds.json`.
 
 ---
 
 ## 5. Verify Data in CrateDB
 
-QuantumLeap stores the tenant `arise_ergo` in the schema `mtarise_ergo`. Query the most recent 3 records:
+Query the most recent 3 records:
 
 ```bash
 curl -s "http://localhost:4200/_sql" \
   -H "Content-Type: application/json" \
-  -d '{"stmt": "SELECT * FROM mtarise_ergo.etergodata ORDER BY time_index DESC LIMIT 3"}' \
+  -d '{"stmt": "SELECT * FROM mtarise_ergo.ergorecord_flat ORDER BY time_index DESC LIMIT 3"}' \
   | python3 -m json.tool
 ```
 
@@ -331,7 +317,7 @@ The CrateDB data source (uid `cratedb`) is provisioned by `arise_fiware`; the `A
 
 Open [http://localhost:3000](http://localhost:3000), log in with `admin` / `admin`, and open **AriseDashboard** from the folder *ARISE Ergo*. Set the time range in the top-right corner to match your recording session (the dashboard defaults to the last 15 minutes, auto-refreshing every 5s).
 
-Every panel reads the `mtarise_ergo.etergodata` table from [section 5](#5-verify-data-in-cratedb):
+Every panel reads the view `mtarise_ergo.ergorecord_flat` from [section 5](#5-verify-data-in-cratedb):
 
 | Panel | Shows |
 |---|---|
@@ -344,11 +330,9 @@ Every panel reads the `mtarise_ergo.etergodata` table from [section 5](#5-verify
 | **Movement speed**, **External load** | the two non-angle fields |
 | **Latest samples** | the last 100 raw rows as a table |
 
-> **Note**: pressing **Save & test** on the CrateDB data source reports an error — CrateDB's SQL parser rejects the probe statement Grafana sends. It is cosmetic: the panel queries themselves work (verified through Grafana's query API against a live `etergodata` table).
+> **Note**: pressing **Save & test** on the CrateDB data source reports an error — CrateDB's SQL parser rejects the probe statement Grafana sends. It is cosmetic: the panel queries themselves work (verified through Grafana's query API against live data).
 
-> **One entity per body**: each tracked body is a separate NGSI-LD entity (`urn:ngsi-ld:ErgoData:<body_id>`), i.e. a separate `entity_id` in `etergodata`; with `single_body` (default) there is only `urn:ngsi-ld:ErgoData:operator`. Pick it with the **Body** selector at the top of the dashboard; every panel is filtered on it.
-
-> **Scores and alerts in CrateDB**: next to the angles, `etergodata` has one column per RULA/REBA partial score (`rula_full`, `rula_trunk`, `rula_left_upper_arm`, `reba_full`, ...) and the alert state (`alert_level`: 0 OK, 1 warning, 2 critical; `alert_description`). QuantumLeap adds the columns on its own the first time Orion sends them, so rows written before that have them empty. The advisor texts (`ergo_advice`) are still ROS2-only.
+> **Scores and alerts in CrateDB**: next to the angles, `ergorecord_flat` has one column per RULA/REBA partial score (`rula_full`, `rula_trunk`, `rula_left_upper_arm`, `reba_full`, ...) and the alert state (`alert_level`: 0 OK, 1 warning, 2 critical; `alert_description`). The advisor texts (`ergo_advice`) are ROS2-only.
 
 ---
 
@@ -367,7 +351,6 @@ Then, on the host (Python standard library only):
 ```bash
 python3 validation/session_metrics.py --list                       # sessions, samples, first and last time
 python3 validation/session_metrics.py op1_task1                    # table + op1_task1_metrics.csv
-python3 validation/session_metrics.py op1_task1 --source ergorecord_flat   # DDS Enabler data
 ```
 
 For each person of the session: duration; time valid, invalid (an angle not measured, see the validity flags in [Posture measurement](#posture-measurement)) and out of view; time and share of the valid time with RULA >= 5 (`--threshold`); valid time at each alert level; mean and max RULA. Times are weighted by the time between samples, not by the number of rows, and the invalid samples are left out of the scores. Example with the test fixture (`./start.sh --test out_of_view:=8.0 session_id:=e2e_s1`, two cycles): 106.5 s, 88.3 s valid, 18.2 s out of view, RULA >= 5 for 24.0 s (27.2 % of the valid time), WARNING 12.0 s, CRITICAL 12.0 s. Tests: `python3 -m unittest discover validation`.
@@ -394,10 +377,10 @@ ergodata_calculator ◄───────────────────
       │                        /humans/bodies/<id>/...)
       ├──────────────┬──────────────┐
       ▼              ▼              ▼
-rula_calculator  reba_calculator  orion_bridge
+rula_calculator  reba_calculator  record_publisher
       │  rula_score    │  reba_score   │
       ▼                               ▼
- ergo_alert                    Orion-LD (FIWARE)
+ ergo_alert                    Orion-LD (DDS Enabler)
       │  ergo_alert                   │  NGSI-LD Subscription
       ▼                               ▼
  ergo_advisor ◄── Ollama   QuantumLeap ──► CrateDB ──► Grafana

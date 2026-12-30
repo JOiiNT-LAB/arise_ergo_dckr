@@ -109,18 +109,16 @@ Dettagli e numeri: [validation-v2.md](validation-v2.md).
    `arise_fiware` ha Orion-LD 1.14.0 con `-wip dds`. Il DDS Router è stato provato e scartato (il
    DDS Enabler non riceve i tipi). Dettagli in `validation-v2.md`, *DDS Enabler in the pipeline*.
    Provato solo col corpo finto per pochi minuti. Restano da fare, in ordine:
-   1. prove: webcam (punto 3, con `use_dds_enabler:=true`), corsa lunga (~1 h: campioni persi,
-      memoria), Orion riavviato con la pipeline accesa, Ergo + ARISE v2 insieme sul dominio 50;
+   1. prove: corsa lunga (~1 h: campioni persi, memoria), Ergo + ARISE v2 insieme sul dominio 50;
    2. `register.py` scrive nella tabella interna di QuantumLeap (`doc.md_ets_metadata`): fissare la
       versione di QuantumLeap in `arise_fiware` e scriverne il motivo;
-   3. test per `record_publisher` e `fiware/crate_tables.py`;
+   3. test per `fiware/crate_tables.py` (`record_publisher` fatto il 2026-12-30);
    4. il dominio 50 sta in due posti (default di `record_publisher`, `config-dds.json` di
       `arise_fiware`): commento incrociato o controllo in `register.py`;
-   5. dopo le prove, decidere se `use_dds_enabler` diventa il default e `orion_bridge` resta di
-      riserva o si toglie;
-   6. cancellare a mano `mtarise_ergo.etergodata` (angoli `BIGINT`, solo dati del corpo finto)
-      perché `register.py` la ricrei con colonne decimali; la stessa perdita di decimali riguarda
-      con ogni probabilità la v1 (non verificato, la v1 non si tocca);
+   5. **deciso il 2026-12-30**: `orion_bridge` tolto, il DDS Enabler è l'unica via (`use_orion`).
+      Riavvio di Orion con la pipeline accesa provato: 0,9 s di buco. Resta la corsa di 1 h;
+   6. la tabella `mtarise_ergo.etergodata` non la legge più nessuno (solo dati di prova): si può
+      cancellare a mano;
    7. ARISE v2 dovrà pubblicare anch'esso sul dominio 50 (README di `arise_fiware`, sezione DDS).
    Limiti noti: niente tenant per le entità DDS (stanno nel tenant di default), config DDS fissa
    (nuovi topic = riavvio di Orion), `-wip dds` è sperimentale, una persona alla volta.

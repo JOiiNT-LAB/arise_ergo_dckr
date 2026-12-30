@@ -51,21 +51,9 @@ def generate_launch_description():
     use_orion = DeclareLaunchArgument(
         'use_orion',
         default_value='true',
-        description='Start orion_bridge — set to false to test the ROS2 side without '
-                    'writing to the FIWARE stack')
-
-    tenant = DeclareLaunchArgument(
-        'tenant',
-        default_value='arise_ergo',
-        description='NGSI-LD tenant orion_bridge writes to in the shared arise_fiware stack '
-                    "(empty: Orion's default tenant, as in v1)")
-
-    use_dds_enabler = DeclareLaunchArgument(
-        'use_dds_enabler',
-        default_value='false',
-        description='Start record_publisher: the person followed on the fixed topic '
-                    '/arise_ergo/operator/ergo_record, for the DDS Enabler of arise_fiware '
-                    '(needs single_body:=true; published on the FIWARE DDS domain 50)')
+        description='Start record_publisher: the person followed goes to the shared arise_fiware '
+                    'stack through its DDS Enabler (FIWARE DDS domain 50). Only with '
+                    'single_body:=true: the record is one topic, for one person')
 
     use_llm = DeclareLaunchArgument(
         'use_llm',
@@ -90,15 +78,15 @@ def generate_launch_description():
         'body_min_age',
         default_value='1.0',
         description='Seconds a body id must be tracked before the ergonomic nodes act on '
-                    'it. Raise it to stop short-lived tracker ids from creating entities')
+                    'it. Raise it to ignore short-lived tracker ids')
 
     single_body = DeclareLaunchArgument(
         'single_body',
         default_value='true',
         description='Follow one person only, the body nearest to the camera (body_selector): '
-                    'the tracker may change their id, Orion keeps the single entity '
-                    'urn:ngsi-ld:ErgoData:operator. Set to false to follow everybody, '
-                    'one entity per tracker id')
+                    'the tracker may change their id, FIWARE keeps the single entity '
+                    'urn:ngsi-ld:ErgoRecord:arise_ergo_operator. Set to false to follow '
+                    'everybody: topics per person, nothing sent to FIWARE')
     is_single_body = PythonExpression(["'", LaunchConfiguration('single_body'), "' == 'true'"])
 
     body_selector = Node(
@@ -249,25 +237,14 @@ def generate_launch_description():
         output='screen',
         condition=IfCondition(LaunchConfiguration('use_robot_reaction')))
 
-    orion_bridge = Node(
-        package='arise_ergo_core',
-        executable='orion_bridge',
-        name='orion_bridge',
-        parameters=min_age_params + [{
-            'entity_name': ParameterValue(
-                PythonExpression(["'operator' if ", is_single_body, " else ''"]),
-                value_type=str),
-            'tenant': ParameterValue(LaunchConfiguration('tenant'), value_type=str)}],
-        output='screen',
-        condition=IfCondition(LaunchConfiguration('use_orion')))
-
     record_publisher = Node(
         package='arise_ergo_core',
         executable='record_publisher',
         name='record_publisher',
         parameters=min_age_params,
         output='screen',
-        condition=IfCondition(LaunchConfiguration('use_dds_enabler')))
+        condition=IfCondition(PythonExpression(
+            ["'", LaunchConfiguration('use_orion'), "' == 'true' and ", is_single_body])))
 
     return LaunchDescription([
         use_rviz,
@@ -276,9 +253,7 @@ def generate_launch_description():
         use_webcam,
         webcam_device,
         use_orion,
-        tenant,
         use_llm,
-        use_dds_enabler,
         use_robot_reaction,
         body_min_age,
         session_id,
@@ -297,6 +272,5 @@ def generate_launch_description():
         ergo_alert,
         ergo_advisor,
         ergo_robot_reaction,
-        orion_bridge,
         record_publisher,
     ])

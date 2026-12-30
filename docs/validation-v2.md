@@ -131,7 +131,7 @@ environment** (`/opt/vulcanexus/jazzy/setup.bash`); with `/opt/ros/jazzy/setup.b
 never gets the message types. On v1 (Humble) it fails either way.
 
 Setup: Orion-LD started with `-wip dds -configFile` (the DDS config of
-[fiware/orionld/config-dds.json](../fiware/orionld/config-dds.json) on domain 77, one topic mapped to
+`fiware/orionld/config-dds.json`, since removed, on domain 77, one topic mapped to
 a test entity type), in place of `fiware_orion`; the publishers on domain 77; `use_orion:=false` in
 the pipeline, so only DDS could write.
 
@@ -269,6 +269,17 @@ and `in_view` true. `register.py` adds the new columns to existing tables (tried
 tenant: 5 + 5 columns, idempotent). Grafana: 19/19 panels with data on both sources; *Time at
 RULA >= 5* counts only valid samples. 175 tests.
 
+## `orion_bridge` removed: the DDS Enabler is the only way to FIWARE (2026-12-30)
+
+The sections above that compare the two describe the state before this. `use_orion` now starts
+`record_publisher`; `use_dds_enabler` and `tenant` are gone; `single_body:=false` sends nothing to
+FIWARE. The rows `orion_bridge` wrote stay in `mtarise_ergo.etergodata`, which nothing reads any more.
+
+Fake body, 72 s, domain 77, Orion-LD restarted after 26 s: 716 rows, one gap of 0.9 s at the
+restart, decimals kept, RULA/REBA/alert of every posture as in the README, 19/19 panels with data.
+`rula_valid` was added to the existing table. 184 tests with ROS. Not done: the 1 h run, Ergo and
+ARISE v2 together on domain 50, a real person on this version.
+
 ## Audit fixes: alerts and robot reaction (2026-12-30)
 
 - REBA Table A, neck 2 / trunk 3-5 / legs 1: 4, 5, 6 as in the published worksheet (was 3, 4, 5). REBA
@@ -281,7 +292,7 @@ RULA >= 5* counts only valid samples. 175 tests.
   domain 77, `use_orion:=false`: same angles, RULA and alerts as `v2g-run1`; REBA differs only in the
   two postures above.
 - `summarize_bag.py` failed on `session_id` since 2026-12-21: it now reads the numeric fields only.
-- Not tried: RealSense, a real person, the real arm, `rula_valid` in a running CrateDB. The message
+- Not tried: RealSense, a real person, the real arm. The message
   type of `ErgoRecord` changed: restart Orion-LD before using the DDS Enabler.
 
 ## Session id and session metrics (2026-12-21)

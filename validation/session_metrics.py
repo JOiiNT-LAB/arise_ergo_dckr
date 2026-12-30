@@ -3,7 +3,6 @@
 
     python3 validation/session_metrics.py --list
     python3 validation/session_metrics.py <session_id> [--out metrics.csv]
-        [--source etergodata|ergorecord_flat] [--tenant arise_ergo]
         [--crate http://localhost:4200] [--threshold 5] [--max-gap 0.5]
 
 A session is the set of samples whose `session_id` is the given one (ergodata_calculator's
@@ -23,8 +22,7 @@ writes to CSV:
 Times are weighted by the time between samples (time_index), not by the number of rows: a
 sample lasts until the next one, at most --max-gap seconds; the rest of a longer gap counts
 as out of view. Rows written before the validity flags existed (flags NULL) count as valid.
-Source: etergodata (orion_bridge, default) or ergorecord_flat (DDS Enabler). Python
-standard library only.
+Source: the view ergorecord_flat (fiware/crate_tables.py). Python standard library only.
 """
 
 import argparse
@@ -35,6 +33,7 @@ import statistics
 import sys
 import urllib.request
 
+TABLE = "mtarise_ergo.ergorecord_flat"
 FLAGS = ("trunk_valid", "neck_valid", "left_arm_valid", "right_arm_valid")
 COLUMNS = ("entity_id", "time_index", "rula_full", "alert_level", "in_view") + FLAGS
 LEVELS = {0: "ok", 1: "warning", 2: "critical"}
@@ -111,28 +110,25 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("session_id", nargs="?")
     p.add_argument("--list", action="store_true", help="list the sessions and exit")
-    p.add_argument("--source", default="etergodata", choices=["etergodata", "ergorecord_flat"])
-    p.add_argument("--tenant", default="arise_ergo")
     p.add_argument("--crate", default="http://localhost:4200")
     p.add_argument("--threshold", type=int, default=5)
     p.add_argument("--max-gap", type=float, default=0.5)
     p.add_argument("--out", help="CSV file (default: <session_id>_metrics.csv)")
     a = p.parse_args()
-    table = f'"mt{a.tenant}"."{a.source}"' if a.tenant else f'"doc"."{a.source}"'
 
     if a.list or not a.session_id:
         for r in sql(crate=a.crate, stmt=f"SELECT session_id, count(*) AS samples, "
-                     f"min(time_index) AS first_t, max(time_index) AS last_t FROM {table} "
+                     f"min(time_index) AS first_t, max(time_index) AS last_t FROM {TABLE} "
                      f"WHERE session_id IS NOT NULL AND session_id <> '' "
                      f"GROUP BY session_id ORDER BY first_t"):
             print(f"{r['session_id']:30} {r['samples']:7} samples  "
                   f"{iso(r['first_t'] / 1000)} .. {iso(r['last_t'] / 1000)}")
         return 0
 
-    rows = sql(a.crate, f"SELECT {', '.join(COLUMNS)} FROM {table} WHERE session_id = ? "
+    rows = sql(a.crate, f"SELECT {', '.join(COLUMNS)} FROM {TABLE} WHERE session_id = ? "
                         f"ORDER BY entity_id, time_index", [a.session_id])
     if not rows:
-        sys.exit(f"No samples of session '{a.session_id}' in {table} (--list shows them)")
+        sys.exit(f"No samples of session '{a.session_id}' in {TABLE} (--list shows them)")
     results = []
     for entity in dict.fromkeys(r["entity_id"] for r in rows):
         m = compute([r for r in rows if r["entity_id"] == entity], a.threshold, a.max_gap)
@@ -147,7 +143,7 @@ def main():
                         for k, v in m.items() if k in FIELDS})
 
     for m in results:
-        print(f"Session {a.session_id}, {m['entity_id']} ({a.source})")
+        print(f"Session {a.session_id}, {m['entity_id']}")
         print(f"  {m['start']} .. {m['end']}, {m['samples']} samples")
         rows_out = [
             ("Duration", m["duration_s"], None),

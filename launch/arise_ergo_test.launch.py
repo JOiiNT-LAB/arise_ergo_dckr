@@ -2,7 +2,7 @@
 
 Same node chain as arise_ergo.launch.py, but `fake_body_publisher.py` replaces
 the RealSense camera and hri_body_detect. Useful to check the calculators, the
-alert node and the Orion bridge on a machine with no RealSense, or in CI.
+alert node and the way to FIWARE on a machine with no RealSense, or in CI.
 """
 
 import os
@@ -26,21 +26,9 @@ def generate_launch_description():
     use_orion = DeclareLaunchArgument(
         'use_orion',
         default_value='true',
-        description='Start orion_bridge — set to false to test the ROS2 side '
-                    'without the FIWARE stack running')
-
-    tenant = DeclareLaunchArgument(
-        'tenant',
-        default_value='arise_ergo',
-        description='NGSI-LD tenant orion_bridge writes to in the shared arise_fiware stack '
-                    "(empty: Orion's default tenant, as in v1)")
-
-    use_dds_enabler = DeclareLaunchArgument(
-        'use_dds_enabler',
-        default_value='false',
-        description='Start record_publisher: the person followed on the fixed topic '
-                    '/arise_ergo/operator/ergo_record, for the DDS Enabler of arise_fiware '
-                    '(needs single_body:=true; published on the FIWARE DDS domain 50)')
+        description='Start record_publisher: the person followed goes to the shared arise_fiware '
+                    'stack through its DDS Enabler (FIWARE DDS domain 50). Only with '
+                    'single_body:=true: the record is one topic, for one person')
 
     use_llm = DeclareLaunchArgument(
         'use_llm',
@@ -68,10 +56,9 @@ def generate_launch_description():
 
     single_body = DeclareLaunchArgument(
         'single_body',
-        default_value='false',
-        description='Follow one body only (body_selector: the nearest to the camera) and '
-                    'write it to the single Orion entity urn:ngsi-ld:ErgoData:operator, '
-                    'as arise_ergo.launch.py does by default')
+        default_value='true',
+        description='Follow one body only (body_selector: the nearest to the camera), as '
+                    'arise_ergo.launch.py does. false: all of them, nothing sent to FIWARE')
     is_single_body = PythonExpression(["'", LaunchConfiguration('single_body'), "' == 'true'"])
 
     body_selector = Node(
@@ -150,32 +137,19 @@ def generate_launch_description():
         output='screen',
         condition=IfCondition(LaunchConfiguration('use_llm')))
 
-    orion_bridge = Node(
-        package='arise_ergo_core',
-        executable='orion_bridge',
-        name='orion_bridge',
-        parameters=min_age_params + [{
-            'entity_name': ParameterValue(
-                PythonExpression(["'operator' if ", is_single_body, " else ''"]),
-                value_type=str),
-            'tenant': ParameterValue(LaunchConfiguration('tenant'), value_type=str)}],
-        output='screen',
-        condition=IfCondition(LaunchConfiguration('use_orion')))
-
     record_publisher = Node(
         package='arise_ergo_core',
         executable='record_publisher',
         name='record_publisher',
         parameters=min_age_params,
         output='screen',
-        condition=IfCondition(LaunchConfiguration('use_dds_enabler')))
+        condition=IfCondition(PythonExpression(
+            ["'", LaunchConfiguration('use_orion'), "' == 'true' and ", is_single_body])))
 
     return LaunchDescription([
         use_rviz,
         use_llm,
-        use_dds_enabler,
         use_orion,
-        tenant,
         body_ids,
         body_min_age,
         session_id,
@@ -189,6 +163,5 @@ def generate_launch_description():
         reba_calculator,
         ergo_alert,
         ergo_advisor,
-        orion_bridge,
         record_publisher,
     ])
