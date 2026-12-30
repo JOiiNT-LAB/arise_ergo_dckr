@@ -37,7 +37,9 @@ TOPIC_RE = re.compile(r'^/humans/bodies/([^/]+)/(ergo_data|rula_score|reba_score
 
 
 def fields(msg):
-    return [f for f in msg.get_fields_and_field_types() if f != 'header']
+    # Numbers only: no header, flags or session id, so new runs compare with the old ones.
+    return [f for f, t in msg.get_fields_and_field_types().items()
+            if t not in ('std_msgs/Header', 'boolean', 'string')]
 
 
 def storage_id(uri):
