@@ -40,7 +40,7 @@
           },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time_index AS \"time\", CASE WHEN coalesce(in_view, true) AND coalesce(rula_valid, trunk_valid AND neck_valid AND left_arm_valid AND right_arm_valid, true) THEN rula_full END AS \"RULA\"\nFROM mtarise_ergo.ergorecord_flat\nWHERE $__timeFilter(time_index) AND entity_id = '$body'\nORDER BY time_index",
+          "rawSql": "SELECT time_index AS \"time\", CASE WHEN coalesce(in_view, true) AND coalesce(rula_valid, trunk_valid AND neck_valid AND left_arm_valid AND right_arm_valid, true) THEN rula_full WHEN in_view THEN -NULLIF(rula_full, 0) END AS \"RULA\"\nFROM mtarise_ergo.ergorecord_flat\nWHERE $__timeFilter(time_index) AND entity_id = '$body'\nORDER BY time_index",
           "editorMode": "code"
         }
       ],
@@ -74,6 +74,46 @@
           },
           "mappings": [
             {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "~1 estimated",
+                  "color": "#8e8e8e",
+                  "index": 1
+                },
+                "-2": {
+                  "text": "~2 estimated",
+                  "color": "#8e8e8e",
+                  "index": 2
+                },
+                "-3": {
+                  "text": "~3 estimated",
+                  "color": "#8e8e8e",
+                  "index": 3
+                },
+                "-4": {
+                  "text": "~4 estimated",
+                  "color": "#8e8e8e",
+                  "index": 4
+                },
+                "-5": {
+                  "text": "~5 estimated",
+                  "color": "#8e8e8e",
+                  "index": 5
+                },
+                "-6": {
+                  "text": "~6 estimated",
+                  "color": "#8e8e8e",
+                  "index": 6
+                },
+                "-7": {
+                  "text": "~7 estimated",
+                  "color": "#8e8e8e",
+                  "index": 7
+                }
+              }
+            },
+            {
               "type": "special",
               "options": {
                 "match": "null",
@@ -102,7 +142,7 @@
         "justifyMode": "auto",
         "orientation": "auto"
       },
-      "description": "Rapid Upper Limb Assessment, 1-7. Action levels: 1-2 acceptable, 3-4 investigate, 5-6 investigate soon, 7 change now. Empty when trunk, neck or an arm is not measured: the score would look low."
+      "description": "Coloured: measured. Grey \"~3 estimated\": trunk, neck or an arm is not measured (e.g. a webcam, without depth) and counts as upright, so the real score can be higher. In the query an estimate has a minus sign."
     },
     {
       "id": 15,
@@ -127,7 +167,7 @@
           },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time_index AS \"time\", CASE WHEN coalesce(in_view, true) AND coalesce(rula_valid, trunk_valid AND neck_valid AND left_arm_valid AND right_arm_valid, true) THEN reba_full END AS \"REBA\"\nFROM mtarise_ergo.ergorecord_flat\nWHERE $__timeFilter(time_index) AND entity_id = '$body'\nORDER BY time_index",
+          "rawSql": "SELECT time_index AS \"time\", CASE WHEN coalesce(in_view, true) AND coalesce(rula_valid, trunk_valid AND neck_valid AND left_arm_valid AND right_arm_valid, true) THEN reba_full WHEN in_view THEN -NULLIF(reba_full, 0) END AS \"REBA\"\nFROM mtarise_ergo.ergorecord_flat\nWHERE $__timeFilter(time_index) AND entity_id = '$body'\nORDER BY time_index",
           "editorMode": "code"
         }
       ],
@@ -161,6 +201,86 @@
           },
           "mappings": [
             {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "~1 estimated",
+                  "color": "#8e8e8e",
+                  "index": 1
+                },
+                "-2": {
+                  "text": "~2 estimated",
+                  "color": "#8e8e8e",
+                  "index": 2
+                },
+                "-3": {
+                  "text": "~3 estimated",
+                  "color": "#8e8e8e",
+                  "index": 3
+                },
+                "-4": {
+                  "text": "~4 estimated",
+                  "color": "#8e8e8e",
+                  "index": 4
+                },
+                "-5": {
+                  "text": "~5 estimated",
+                  "color": "#8e8e8e",
+                  "index": 5
+                },
+                "-6": {
+                  "text": "~6 estimated",
+                  "color": "#8e8e8e",
+                  "index": 6
+                },
+                "-7": {
+                  "text": "~7 estimated",
+                  "color": "#8e8e8e",
+                  "index": 7
+                },
+                "-8": {
+                  "text": "~8 estimated",
+                  "color": "#8e8e8e",
+                  "index": 8
+                },
+                "-9": {
+                  "text": "~9 estimated",
+                  "color": "#8e8e8e",
+                  "index": 9
+                },
+                "-10": {
+                  "text": "~10 estimated",
+                  "color": "#8e8e8e",
+                  "index": 10
+                },
+                "-11": {
+                  "text": "~11 estimated",
+                  "color": "#8e8e8e",
+                  "index": 11
+                },
+                "-12": {
+                  "text": "~12 estimated",
+                  "color": "#8e8e8e",
+                  "index": 12
+                },
+                "-13": {
+                  "text": "~13 estimated",
+                  "color": "#8e8e8e",
+                  "index": 13
+                },
+                "-14": {
+                  "text": "~14 estimated",
+                  "color": "#8e8e8e",
+                  "index": 14
+                },
+                "-15": {
+                  "text": "~15 estimated",
+                  "color": "#8e8e8e",
+                  "index": 15
+                }
+              }
+            },
+            {
               "type": "special",
               "options": {
                 "match": "null",
@@ -189,7 +309,7 @@
         "justifyMode": "auto",
         "orientation": "auto"
       },
-      "description": "Rapid Entire Body Assessment, 1-15. Risk: 1 negligible, 2-3 low, 4-7 medium, 8-10 high, 11+ very high. Empty when trunk, neck or an arm is not measured: the score would look low."
+      "description": "Coloured: measured. Grey \"~3 estimated\": trunk, neck or an arm is not measured (e.g. a webcam, without depth) and counts as upright, so the real score can be higher. In the query an estimate has a minus sign."
     },
     {
       "id": 16,
@@ -404,7 +524,7 @@
           },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time_index AS \"time\", CASE WHEN coalesce(in_view, true) AND coalesce(rula_valid, trunk_valid AND neck_valid AND left_arm_valid AND right_arm_valid, true) THEN rula_full END AS \"RULA\", CASE WHEN coalesce(in_view, true) AND coalesce(rula_valid, trunk_valid AND neck_valid AND left_arm_valid AND right_arm_valid, true) THEN reba_full END AS \"REBA\"\nFROM mtarise_ergo.ergorecord_flat\nWHERE $__timeFilter(time_index) AND entity_id = '$body'\nORDER BY time_index",
+          "rawSql": "SELECT time_index AS \"time\", CASE WHEN coalesce(in_view, true) AND coalesce(rula_valid, trunk_valid AND neck_valid AND left_arm_valid AND right_arm_valid, true) THEN rula_full END AS \"RULA\", CASE WHEN coalesce(in_view, true) AND coalesce(rula_valid, trunk_valid AND neck_valid AND left_arm_valid AND right_arm_valid, true) THEN reba_full END AS \"REBA\", CASE WHEN coalesce(in_view, true) AND NOT (coalesce(in_view, true) AND coalesce(rula_valid, trunk_valid AND neck_valid AND left_arm_valid AND right_arm_valid, true)) THEN NULLIF(rula_full, 0) END AS \"RULA (estimated)\", CASE WHEN coalesce(in_view, true) AND NOT (coalesce(in_view, true) AND coalesce(rula_valid, trunk_valid AND neck_valid AND left_arm_valid AND right_arm_valid, true)) THEN NULLIF(reba_full, 0) END AS \"REBA (estimated)\"\nFROM mtarise_ergo.ergorecord_flat\nWHERE $__timeFilter(time_index) AND entity_id = '$body'\nORDER BY time_index",
           "editorMode": "code"
         }
       ],
@@ -458,6 +578,64 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RULA (estimated)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9e9e9e"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "REBA (estimated)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6e6e6e"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
           }
         ]
       },
@@ -473,7 +651,7 @@
           "calcs": []
         }
       },
-      "description": "Empty when trunk, neck or an arm is not measured: the score would look low."
+      "description": "Empty when trunk, neck or an arm is not measured: the score would look low. Grey dashed: estimated, not measured (e.g. a webcam, without depth). Only an indication: trunk and neck count as upright, so the scores can be too low."
     },
     {
       "id": 19,
@@ -1090,7 +1268,7 @@
           },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time_index AS \"time\", CASE WHEN coalesce(left_arm_valid, true) THEN left_arm_angle END AS \"Left\", CASE WHEN coalesce(right_arm_valid, true) THEN right_arm_angle END AS \"Right\"\nFROM mtarise_ergo.ergorecord_flat\nWHERE $__timeFilter(time_index) AND entity_id = '$body'\nORDER BY time_index",
+          "rawSql": "SELECT time_index AS \"time\", CASE WHEN coalesce(left_arm_valid, true) THEN left_arm_angle END AS \"Left\", CASE WHEN coalesce(right_arm_valid, true) THEN right_arm_angle END AS \"Right\", CASE WHEN coalesce(in_view, true) AND NOT (coalesce(left_arm_valid, true)) THEN left_arm_angle END AS \"Left (estimated)\", CASE WHEN coalesce(in_view, true) AND NOT (coalesce(right_arm_valid, true)) THEN right_arm_angle END AS \"Right (estimated)\"\nFROM mtarise_ergo.ergorecord_flat\nWHERE $__timeFilter(time_index) AND entity_id = '$body'\nORDER BY time_index",
           "editorMode": "code"
         }
       ],
@@ -1144,6 +1322,64 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Left (estimated)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9e9e9e"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Right (estimated)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6e6e6e"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
           }
         ]
       },
@@ -1158,7 +1394,8 @@
           "placement": "bottom",
           "calcs": []
         }
-      }
+      },
+      "description": "Grey dashed: estimated, not measured (e.g. a webcam, without depth). Only an indication: trunk and neck count as upright, so the scores can be too low."
     },
     {
       "id": 8,
@@ -1183,7 +1420,7 @@
           },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time_index AS \"time\", CASE WHEN coalesce(left_arm_valid, true) THEN left_elbow_angle END AS \"Left\", CASE WHEN coalesce(right_arm_valid, true) THEN right_elbow_angle END AS \"Right\"\nFROM mtarise_ergo.ergorecord_flat\nWHERE $__timeFilter(time_index) AND entity_id = '$body'\nORDER BY time_index",
+          "rawSql": "SELECT time_index AS \"time\", CASE WHEN coalesce(left_arm_valid, true) THEN left_elbow_angle END AS \"Left\", CASE WHEN coalesce(right_arm_valid, true) THEN right_elbow_angle END AS \"Right\", CASE WHEN coalesce(in_view, true) AND NOT (coalesce(left_arm_valid, true)) THEN left_elbow_angle END AS \"Left (estimated)\", CASE WHEN coalesce(in_view, true) AND NOT (coalesce(right_arm_valid, true)) THEN right_elbow_angle END AS \"Right (estimated)\"\nFROM mtarise_ergo.ergorecord_flat\nWHERE $__timeFilter(time_index) AND entity_id = '$body'\nORDER BY time_index",
           "editorMode": "code"
         }
       ],
@@ -1237,6 +1474,64 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Left (estimated)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9e9e9e"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Right (estimated)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6e6e6e"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
           }
         ]
       },
@@ -1251,7 +1546,8 @@
           "placement": "bottom",
           "calcs": []
         }
-      }
+      },
+      "description": "Grey dashed: estimated, not measured (e.g. a webcam, without depth). Only an indication: trunk and neck count as upright, so the scores can be too low."
     },
     {
       "id": 9,

@@ -369,7 +369,7 @@ Every panel reads the view `mtarise_ergo.ergorecord_flat` from [section 5](#5-ve
 | **Movement speed**, **External load** | the two non-angle fields |
 | **Latest samples** | the last 100 samples as a table |
 
-Trunk, neck, arms, elbows, scores and alert are shown only when measured: otherwise the latest values say *Not measured* and the lines have a gap, instead of the upright fallback that would look like a good posture. A Warning or Critical stays visible while the person is in view, even if not measured. Wrists, shoulders and external load are never measured ([Posture measurement](#posture-measurement)): their panels are not a result.
+Trunk, neck, arms, elbows, scores and alert are shown only when measured: otherwise the latest values say *Not measured* (RULA and REBA a grey *~3 estimated*) and the lines have a gap, instead of the upright fallback that would look like a good posture. A Warning or Critical stays visible while the person is in view, even if not measured. In *RULA / REBA score*, *Upper arms* and *Elbows* the values not measured are drawn as grey dashed lines, *(estimated)*: with a webcam they are the only ones that move, and only an indication (trunk and neck count as upright, so the scores can be too low). Wrists, shoulders and external load are never measured ([Posture measurement](#posture-measurement)): their panels are not a result.
 
 To check the dashboard against the live stack, its *Body* menu included: `python3 validation/check_grafana_panels.py edw7n9k3jc4cge2 urn:ngsi-ld:ErgoRecord:arise_ergo_operator`.
 
