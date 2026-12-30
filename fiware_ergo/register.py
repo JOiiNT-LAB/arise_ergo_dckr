@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Register ARISE Ergo's DDS topics, table, subscriptions and dashboards in the arise_fiware stack.
 
-    python3 fiware/register.py [--orion URL] [--crate URL] [--grafana URL]
+    python3 fiware_ergo/register.py [--orion URL] [--crate URL] [--grafana URL]
 
 Idempotent, run at every start:
   * the CrateDB table is asked of the stack's `typed-table` command, typed from the message files
     (crate_tables.py), before QuantumLeap would create it with integer angles; a message field
     added later becomes a new column (history kept). The view on it is ours;
-  * fiware/dds-topics.json (DDS topic -> entity) is handed to the stack's `dds-topics` command;
+  * fiware_ergo/dds-topics.json (DDS topic -> entity) is handed to the stack's `dds-topics` command;
     Orion-LD reads the topics at start only, so it is restarted when they changed;
-  * each fiware/subscriptions/*.json is created in Orion-LD, in the default tenant (the DDS
+  * each fiware_ergo/subscriptions/*.json is created in Orion-LD, in the default tenant (the DDS
     Enabler has no tenant: its entities are there; QuantumLeap gets the project's
     fiware-service, i.e. the CrateDB schema, from receiverInfo);
     if a subscription already exists and Orion paused it (3 failed notifications, e.g.
     while QuantumLeap was down) it is resumed;
-  * each fiware/dashboards/*.json is written to Grafana (folder "ARISE Ergo"),
+  * each fiware_ergo/dashboards/*.json is written to Grafana (folder "ARISE Ergo"),
     overwriting the previous copy.
 Grafana credentials: GRAFANA_AUTH=user:password (default admin:admin).
 Python standard library only.

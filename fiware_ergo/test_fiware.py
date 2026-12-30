@@ -1,4 +1,4 @@
-"""Tests of the FIWARE side, with no stack running: python3 -m unittest discover fiware
+"""Tests of the FIWARE side, with no stack running: python3 -m unittest discover fiware_ergo
 
 The same names are written in the messages, the table, the view, the dashboard, the
 subscription and the DDS topics: if one changes alone, the data stop
@@ -56,7 +56,7 @@ class NamesTest(unittest.TestCase):
         words = {"select", "distinct", "as", "from", "where", "and", "or", "order", "group", "by",
                  "desc", "limit", "case", "when", "then", "else", "end", "coalesce", "true", "sum",
                  "count", "nullif", "is", "not", "null", "max", "mtarise_ergo", "ergorecord_flat"}
-        dash = load("fiware", "dashboards", "AriseDashboard.json")
+        dash = load("fiware_ergo", "dashboards", "AriseDashboard.json")
         queries = [t["rawSql"] for p in dash["panels"] for t in p["targets"]]
         queries += [v["query"] for v in dash["templating"]["list"]]
         self.assertGreater(len(queries), 15)
@@ -79,8 +79,8 @@ class NamesTest(unittest.TestCase):
         domain = int(re.search(r"'fiware_domain', (\d+)", node)[1])
         self.assertEqual(dds["ddsmodule"]["dds"]["domain"], domain)
         self.assertNotIn("ngsild", dds)  # the stack knows no project's topics
-        mapped = load("fiware", "dds-topics.json")["rt" + topic]
-        sub = load("fiware", "subscriptions", "ergorecord.json")
+        mapped = load("fiware_ergo", "dds-topics.json")["rt" + topic]
+        sub = load("fiware_ergo", "subscriptions", "ergorecord.json")
         self.assertEqual(sub["entities"], [{"type": mapped["entityType"],
                                             "id": mapped["entityId"]}])
         self.assertEqual(sub["watchedAttributes"], [mapped["attribute"]])

@@ -67,7 +67,7 @@ docker exec arise_ergo_v2 bash -c '[ -f $ROS_WS/install/setup.bash ] || {
   source /opt/vulcanexus/jazzy/setup.bash && cd $ROS_WS && colcon build --symlink-install; }'
 
 # Subscription and dashboard (waits up to 60 s for Orion-LD and Grafana).
-python3 fiware/register.py || echo "FIWARE registration failed: no history in Grafana" >&2
+python3 fiware_ergo/register.py || echo "FIWARE registration failed: no history in Grafana" >&2
 
 if [ -z "${NO_BROWSER:-}" ] && command -v xdg-open >/dev/null; then
   xdg-open "http://localhost:3000/d/edw7n9k3jc4cge2/arisedashboard?refresh=5s" >/dev/null 2>&1 || true

@@ -46,7 +46,7 @@ Docker: immagine `arise_ergo_v2:jazzy` (container `arise_ergo_v2`), stack `arise
   - `arise_fiware` ed Ergo non conoscono l'interno l'uno dell'altro: `register.py` consegna topic DDS e
     tipi della tabella con i comandi `dds-topics` e `typed-table` dello stack; in comune restano il
     dominio 50, le porte e i nomi dei container;
-  - test di `fiware/` e CI in questo repo e nel core.
+  - test di `fiware_ergo/` e CI in questo repo e nel core.
 
 ## Prossimi passi
 

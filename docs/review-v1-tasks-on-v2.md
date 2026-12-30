@@ -64,7 +64,7 @@ Read both first. Per test session I need: share of **time** with RULA >= 5 (time
 not row count as in the current Grafana panel), time in each alert level, session duration.
 - Add a `session_id` set at start (parameter or service), carried in `ErgoData` /
   `ErgoRecord` and in the NGSI-LD entity. `orion_bridge.FIELDS` is a fixed float list, so it
-  needs to handle a string; `fiware/crate_tables.py` derives columns from the .msg files.
+  needs to handle a string; `fiware_ergo/crate_tables.py` derives columns from the .msg files.
 - A script `validation/session_metrics.py` that queries CrateDB (`etergodata`, and
   `etergorecord`/`ergorecord_flat` when the DDS path is used) for one session and writes a
   CSV and a summary table. Exclude invalid samples (#6).

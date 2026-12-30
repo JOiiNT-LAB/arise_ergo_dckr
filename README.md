@@ -20,8 +20,8 @@ A complete stack for real-time human ergonomic assessment using a RealSense came
 > | Messages (`arise_ergo_msgs`) | inside `JOiiNT-LAB/arise_ergo_core` (was `hri_ergonomics_msgs`, inside this repo) | `components/arise_ergo_core/arise_ergo_msgs` |
 > | FIWARE stack, shared with ARISE v2 | `JOiiNT-LAB/arise_fiware` | `components/arise_fiware` |
 >
-> This project's FIWARE data (DDS topic, subscription, Grafana dashboard) is in [`fiware/`](fiware/) and is
-> registered in the shared stack by [`fiware/register.py`](fiware/register.py), in the
+> This project's FIWARE data (DDS topic, subscription, Grafana dashboard) is in [`fiware_ergo/`](fiware_ergo/) and is
+> registered in the shared stack by [`fiware_ergo/register.py`](fiware_ergo/register.py), in the
 > CrateDB schema `mtarise_ergo`. `hri_face_detect` is no longer part of the pipeline. v1 is tag `v1.0.1`
 > (`main_integration`); [docs/validation-v1-baseline.md](docs/validation-v1-baseline.md) and
 > [docs/validation-v2.md](docs/validation-v2.md) compare the two.
@@ -145,7 +145,7 @@ Every dependency is in the image (apt and pip, see [Dockerfile.jazzy](Dockerfile
 **From the host.** Two scripts do everything:
 
 ```bash
-./start.sh          # build the image if missing, start arise_fiware if needed, register fiware/,
+./start.sh          # build the image if missing, start arise_fiware if needed, register fiware_ergo/,
                     # start the container (building the workspace the first time), open Grafana, run the pipeline
 ./start.sh --test   # the same with a synthetic body instead of the RealSense: no camera needed
 ./start.sh --webcam # a plain USB webcam instead of the RealSense: no depth, trunk/neck/arms not measured (demo only)
@@ -323,15 +323,15 @@ colcon build --symlink-install --packages-select arise_ergo_msgs arise_ergo_core
 The stack is the shared [`arise_fiware`](https://github.com/JOiiNT-LAB/arise_fiware) repository (one Orion-LD, QuantumLeap, CrateDB and Grafana for all ARISE projects); its README lists the services and ports. The data gets there over DDS, as in ARISE v2, with no HTTP from the nodes:
 
 - `record_publisher` publishes one `arise_ergo_msgs/ErgoRecord` per `ergo_data` sample on `/arise_ergo/operator/ergo_record`, **on the FIWARE DDS domain 50** (a second ROS context; the pipeline stays on its domain). Needs `single_body:=true` (default).
-- Orion-LD's DDS Enabler maps that topic ([fiware/dds-topics.json](fiware/dds-topics.json)) to the entity `urn:ngsi-ld:ErgoRecord:arise_ergo_operator`, attribute `ergoRecord`, in the default tenant (the Enabler has no tenant).
-- The subscription [fiware/subscriptions/ergorecord.json](fiware/subscriptions/ergorecord.json) sends it to QuantumLeap with `fiware-service: arise_ergo`, so the rows land in the CrateDB table `mtarise_ergo.etergorecord`; the view `ergorecord_flat` gives every field its own column.
+- Orion-LD's DDS Enabler maps that topic ([fiware_ergo/dds-topics.json](fiware_ergo/dds-topics.json)) to the entity `urn:ngsi-ld:ErgoRecord:arise_ergo_operator`, attribute `ergoRecord`, in the default tenant (the Enabler has no tenant).
+- The subscription [fiware_ergo/subscriptions/ergorecord.json](fiware_ergo/subscriptions/ergorecord.json) sends it to QuantumLeap with `fiware-service: arise_ergo`, so the rows land in the CrateDB table `mtarise_ergo.etergorecord`; the view `ergorecord_flat` gives every field its own column.
 
 If the fields of `ErgoRecord` change, restart Orion-LD: it keeps the message types in memory. Not through a DDS Router, which keeps the type information from the Enabler ([docs/validation-v2.md](docs/validation-v2.md#dds-enabler-in-the-pipeline-2026-12-19)).
 
-[`fiware/register.py`](fiware/register.py), run by `start.sh`, prepares the stack at every start (idempotent): the DDS topic, through the stack's `dds-topics` command (Orion-LD restarts only when it changed), the table, through the stack's `typed-table` command, with the types of the message files ([fiware/crate_tables.py](fiware/crate_tables.py); left to QuantumLeap, the angles would become integers and lose their decimals), and the view on it, the subscription (resumed if Orion paused it), and the dashboard [fiware/dashboards/AriseDashboard.json](fiware/dashboards/AriseDashboard.json), in the Grafana folder *ARISE Ergo*.
+[`fiware_ergo/register.py`](fiware_ergo/register.py), run by `start.sh`, prepares the stack at every start (idempotent): the DDS topic, through the stack's `dds-topics` command (Orion-LD restarts only when it changed), the table, through the stack's `typed-table` command, with the types of the message files ([fiware_ergo/crate_tables.py](fiware_ergo/crate_tables.py); left to QuantumLeap, the angles would become integers and lose their decimals), and the view on it, the subscription (resumed if Orion paused it), and the dashboard [fiware_ergo/dashboards/AriseDashboard.json](fiware_ergo/dashboards/AriseDashboard.json), in the Grafana folder *ARISE Ergo*.
 
 ```bash
-python3 fiware/register.py            # by hand
+python3 fiware_ergo/register.py            # by hand
 curl -s http://localhost:1026/ngsi-ld/v1/subscriptions | python3 -m json.tool
 ```
 
@@ -352,7 +352,7 @@ curl -s "http://localhost:4200/_sql" \
 
 ## 6. Grafana Dashboard
 
-The CrateDB data source (uid `cratedb`) is provisioned by `arise_fiware`; the `AriseDashboard` dashboard is sent by `fiware/register.py` ([section 4](#4-fiware-stack)) — no manual setup needed.
+The CrateDB data source (uid `cratedb`) is provisioned by `arise_fiware`; the `AriseDashboard` dashboard is sent by `fiware_ergo/register.py` ([section 4](#4-fiware-stack)) — no manual setup needed.
 
 Open [http://localhost:3000](http://localhost:3000), log in with `admin` / `admin`, and open **AriseDashboard** from the folder *ARISE Ergo*. Set the time range in the top-right corner to match your recording session (the dashboard defaults to the last 15 minutes, auto-refreshing every 5s).
 
@@ -404,7 +404,7 @@ For each person of the session: duration; time valid, invalid (an angle not meas
 
 | What | Command | Needs |
 |---|---|---|
-| Names, tables and registration on the FIWARE side | `python3 -m unittest discover fiware` | Python only |
+| Names, tables and registration on the FIWARE side | `python3 -m unittest discover fiware_ergo` | Python only |
 | Session metrics | `python3 -m unittest discover validation` | Python only |
 | Nodes and scoring | in the container: `cd $ROS_WS && colcon test --packages-select arise_ergo_core; colcon test-result --all` | the image |
 | Whole chain | `./start.sh --test`, then `validation/smoke_test.sh` | the image |

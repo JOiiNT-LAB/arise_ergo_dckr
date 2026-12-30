@@ -19,7 +19,7 @@ jobs:
           python-version: "3.12"
 
       - name: FIWARE names, tables and registration
-        run: python3 -m unittest discover -v fiware
+        run: python3 -m unittest discover -v fiware_ergo
 
       - name: Session metrics
         run: python3 -m unittest discover -v validation

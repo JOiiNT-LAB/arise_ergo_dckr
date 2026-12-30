@@ -22,7 +22,7 @@ writes to CSV:
 Times are weighted by the time between samples (time_index), not by the number of rows: a
 sample lasts until the next one, at most --max-gap seconds; the rest of a longer gap counts
 as out of view. Rows written before the validity flags existed (flags NULL) count as valid.
-Source: the view ergorecord_flat (fiware/crate_tables.py). Python standard library only.
+Source: the view ergorecord_flat (fiware_ergo/crate_tables.py). Python standard library only.
 """
 
 import argparse

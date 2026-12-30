@@ -18,7 +18,7 @@ Measured on 2026-12-19, branch `arise-v2`.
 
 | Repository | Commit | What |
 |---|---|---|
-| `arise_ergo` (this one, was `arise_ergo_dckr`) | see `git log` | integrator: submodules, launch, Docker, `fiware/` |
+| `arise_ergo` (this one, was `arise_ergo_dckr`) | see `git log` | integrator: submodules, launch, Docker, `fiware_ergo/` |
 | `arise_ergo_core` (was `ergo_pkg_py`) | `5cc862e` | package renamed, `lib/` → `arise_ergo_core/lib/`, `orion_bridge` parameter `tenant` |
 | `arise_ergo_msgs` (new) | `6bf5061` | `hri_ergonomics_msgs` with its history (`git subtree split`), package renamed |
 | `arise_fiware` (new) | `554069b` | the FIWARE block of the v1 compose, generic |
@@ -30,7 +30,7 @@ Measured on 2026-12-19, branch `arise-v2`.
   package collides with anything else called `lib`); executables unchanged.
 - **FIWARE**: the stack is `arise_fiware` (compose project `arise_fiware`, containers `fiware_*`,
   volumes `arise_fiware_*`), shared with ARISE v2. This project keeps only
-  [`fiware/`](../fiware/): subscription, dashboard, `config-dds.json`, and `register.py`, which
+  [`fiware_ergo/`](../fiware_ergo/): subscription, dashboard, `config-dds.json`, and `register.py`, which
   sends subscription and dashboard to the stack over HTTP at every start.
 - **Tenant**: `orion_bridge` writes to the NGSI-LD tenant `arise_ergo` (launch argument `tenant`;
   empty = default tenant as in v1). QuantumLeap stores it in the CrateDB schema `mtarise_ergo`; the
@@ -38,7 +38,7 @@ Measured on 2026-12-19, branch `arise-v2`.
 - **Integrator**: compose project `arise_ergo_v2`, container `arise_ergo_v2`, image
   `arise_ergo_v2:humble` (the v1 image retagged: the Dockerfile is unchanged in phase 1). No FIWARE
   services, no `hri_face_detect`. `start.sh` starts `../arise_fiware` (since 2026-12-30 the submodule `components/arise_fiware`; or `$ARISE_FIWARE_DIR`) when
-  Orion-LD is not running and runs `fiware/register.py`; `stop.sh` leaves the shared stack up.
+  Orion-LD is not running and runs `fiware_ergo/register.py`; `stop.sh` leaves the shared stack up.
 - `hri_rviz` stays for now (phase 2 decides, depending on a Jazzy binary).
 
 ### Results
@@ -49,7 +49,7 @@ Measured on 2026-12-19, branch `arise-v2`.
 | Fake body, single body (`v2a-run1` vs `v1-run1`) | — | **MATCH**: same angle tuples, RULA, REBA, posture → score table, alerts |
 | Fake body, two bodies (`v2a-multi` vs `v1-multi`) | — | **MATCH** for `a` and `b` |
 | Orion-LD | 3 entities, default tenant | the same 3 (`operator`, `a`, `b`), tenant `arise_ergo` only |
-| Subscription | created by quantumleap's `inject.sh` | created by `fiware/register.py`; 2356 notifications, active |
+| Subscription | created by quantumleap's `inject.sh` | created by `fiware_ergo/register.py`; 2356 notifications, active |
 | CrateDB | `doc.etergodata` | `mtarise_ergo.etergodata`: 782 rows `operator`, 787 each `a`, `b` |
 | Grafana, 19 panels (`check_grafana_panels.py`) | all with data | all with data (`operator` and `a`) |
 
@@ -221,7 +221,7 @@ or DDS Enabler docs about type propagation.
 **What is used**: `record_publisher` (arise_ergo_core) publishes one `ErgoRecord` per `ergo_data`
 sample on `/arise_ergo/operator/ergo_record` straight on the FIWARE domain 50, from a second ROS
 context; `arise_fiware` runs Orion-LD 1.14.0 with `-wip dds` on domain 50, mapping that topic to
-`urn:ngsi-ld:ErgoRecord:arise_ergo_operator` in the default tenant; `fiware/register.py` creates
+`urn:ngsi-ld:ErgoRecord:arise_ergo_operator` in the default tenant; `fiware_ergo/register.py` creates
 the table `mtarise_ergo.etergorecord` (typed), the view `ergorecord_flat`, and the subscription
 in the default tenant with `fiware-service: arise_ergo`. One message per sample also avoids the
 loss of the first samples of a rare topic (an alert fires once per posture change).
@@ -325,23 +325,23 @@ same numbers. `e2e_s2` starts at the second `e2e_s1` ends. Tests: 176 (core) + 5
   never sent was shown as a green OK.
 - Seen in Chrome with the fake body (domain 77): values with `posture_from_tf` true; after setting it to
   false during the run, *Not measured* in the seven latest values, the lines stop, no OK.
-- `fiware/test_fiware.py`: 10 tests without the stack. New workflow `.github/workflows/test.yml`.
+- `fiware_ergo/test_fiware.py`: 10 tests without the stack. New workflow `.github/workflows/test.yml`.
 
 ## `arise_fiware` knows no project (2026-12-30)
 
 Orion-LD reads its DDS topics from one file, at start, so Ergo's topic was written in `arise_fiware`. Now
 each project hands its own to the stack's `dds-topics` command, which checks and joins them; Ergo's is
-`fiware/dds-topics.json`. Only the domain (50) is still in both repositories, and `fiware/test_fiware.py`
+`fiware_ergo/dds-topics.json`. Only the domain (50) is still in both repositories, and `fiware_ergo/test_fiware.py`
 compares it.
 
 - Live, fake body on domain 77 and a second, invented project publishing a `String` on domain 50: both
   entities in Orion-LD; 330 rows of Ergo in 33 s, RULA up to 6. The second `register.py` finds the topics unchanged and
   does not restart Orion-LD; the second project asking for Ergo's topic is refused.
-- `arise_fiware`'s `orion/test.sh`: 13 checks. `fiware/test_fiware.py`: 12 tests.
+- `arise_fiware`'s `orion/test.sh`: 13 checks. `fiware_ergo/test_fiware.py`: 12 tests.
 - Not tried: the real ARISE v2 as the second project.
 
 The table went the same way: QuantumLeap's columns and its internal `doc.md_ets_metadata` are now known only
-to the stack's `typed-table` command; `fiware/crate_tables.py` gives it the field types and keeps the view.
+to the stack's `typed-table` command; `fiware_ergo/crate_tables.py` gives it the field types and keeps the view.
 
 - `quantumleap/test.sh` (real CrateDB and QuantumLeap, throwaway): decimals kept after a first 0, new
   fields added with the history kept, integer columns reported, bad input refused.

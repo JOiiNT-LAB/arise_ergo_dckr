@@ -22,7 +22,7 @@ docker compose -f "$FIWARE_DIR/docker-compose.yml" up -d
 docker compose up -d --no-build arise_ergo
 docker exec arise_ergo_v2 bash -c '[ -f $ROS_WS/install/setup.bash ] || {
   source /opt/vulcanexus/jazzy/setup.bash && cd $ROS_WS && colcon build --symlink-install; }'
-python3 fiware/register.py
+python3 fiware_ergo/register.py
 
 echo ">>> Mettiti davanti alla webcam: registrazione di ${duration} s."
 DURATION=$duration validation/record_run.sh arise_ergo_v2 jazzy \
