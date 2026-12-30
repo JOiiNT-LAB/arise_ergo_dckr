@@ -4,7 +4,7 @@
 #
 #   validation/webcam_run.sh <out_dir> [launch args...]
 #
-# e.g. DURATION=120 validation/webcam_run.sh validation/v2e-webcam1
+# e.g. DURATION=120 validation/webcam_run.sh /tmp/webcam1
 #
 # The webcam is ${VIDEO_DEVICE:-/dev/video0}, started by the launch file (use_webcam:=true).
 # No depth: position from the face, trunk, neck and arms not measured. Domain

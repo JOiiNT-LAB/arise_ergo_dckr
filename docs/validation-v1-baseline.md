@@ -1,5 +1,7 @@
 # ARISE Ergo v1 baseline
 
+The runs recorded for it are no longer in the repository: `git checkout e55ac13 -- validation/v1-run1`.
+
 Measured on 2026-12-19, before any v2 change, on `arise-v2` at tag `v1.0.0` (`ad779dc`), in a
 second checkout (`~/Projects/arise_ergo_v2`) next to the working one. v2 is compared against these
 numbers with the scripts in [`validation/`](../validation/).

@@ -12,6 +12,9 @@ to FIWARE is `record_publisher` → DDS Enabler → `mtarise_ergo.etergorecord`.
 [README](../README.md). **Never verified on v2:** the RealSense, a person with depth, the real robot arm,
 a 1 h run, Ergo and ARISE v2 together on domain 50.
 
+The recorded runs named here and in the v1 baseline (`v1-*`, `v2a-*` … `v2g-*`: bag, summary, log) are no longer in
+the repository; the last commit with them is `e55ac13`: `git checkout e55ac13 -- validation/v1-run1`.
+
 ## Phase 1: separate modules (Humble)
 
 Measured on 2026-12-19, branch `arise-v2`.
