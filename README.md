@@ -85,7 +85,7 @@ ARISE aims towards making industrial HRI more accessible and cost-effective, in 
 8. [Tests](#8-tests)
 9. [Architecture Overview](#architecture-overview)
 
-More: [what was checked on v2](docs/validation-v2.md), [state and next steps](docs/PIANO-v2.md) (in Italian), and the history of v1 ([changes](docs/BRANCH_NOTES.md), [reference runs](docs/validation-v1-baseline.md)).
+More: [what was checked on v2](docs/validation-v2.md), [state and next steps](docs/PIANO-v2.md) (in Italian), and the [v1 runs](docs/validation-v1-baseline.md) it is compared with.
 
 ---
 
