@@ -14,6 +14,8 @@ Order: #7 → #1 → #6 → #3, #2 in parallel, then #4 → #5, then #0, #9; #8 
 
 ## 0. CI on arise-v2 (arise_ergo_core, ros2_arise_v2 submodules)
 
+**Done for arise_ergo_core** (pytest, Python 3.12; not yet run on GitHub). Open: the robot repos, `colcon test`.
+
 Read the repos first. arise_ergo_core has `.github/workflows/test.yml`, but it runs only on
 `main`/`main_integration` with Python 3.10; v2 runs Jazzy/Python 3.12. The robot repos have no
 CI. Add workflows that run on `arise-v2` and on pull requests: pytest of the ROS-free libs with
@@ -30,7 +32,7 @@ README only.
 - Rewrite the README Quick start as numbered steps: prerequisites with versions, clone with
   `--recursive`, clone `arise_fiware` next to it, `.env`, build, run, expected output (topics
   under `/humans/bodies/<id>/`, Grafana at localhost:3000, how to see an alert).
-- Add `validation/smoke_test.sh`: checks that `ergo_data`, `rula_score` and `ergo_alert`
+- **Done**: `validation/smoke_test.sh`: checks that `ergo_data`, `rula_score` and `ergo_alert`
   publish within 60 s, exits 0/1.
 Depends on #7 (a fake posture that reaches CRITICAL). Propose the plan before changing files.
 
@@ -75,7 +77,7 @@ Already in v2: `ergo_robot_reaction_node` (WARNING → `speed_scale` 0.5, CRITIC
 `/stop_sequence`, notices on `/operator_notice`, shown in arise_operator_web). Remaining:
 - thresholds and reactions in a YAML file;
 - CRITICAL → pause instead of stop (after #4);
-- a body lost while CRITICAL must not read as OK and restore full speed;
+- **done**: a body lost while CRITICAL must not read as OK and restore full speed (`alert_lib.WorstLevel`);
 - an integration test with fake_body_publisher, and a way to start the node from the test
   launch.
 Propose the plan before changing files.

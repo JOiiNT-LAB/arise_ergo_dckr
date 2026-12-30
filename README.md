@@ -114,7 +114,7 @@ Every dependency is in the image (apt and pip, see [Dockerfile.jazzy](Dockerfile
 ./stop.sh           # stop the pipeline and this project's containers (arise_fiware keeps running)
 ```
 
-With `--test` the synthetic body cycles through seven postures in 42 s, and the Grafana dashboard (http://localhost:3000, admin/admin) shows the alert going OK → WARNING → CRITICAL → OK at every cycle (see [Testing without a camera](#testing-without-a-camera)).
+With `--test` the synthetic body cycles through seven postures in 42 s, and the Grafana dashboard (http://localhost:3000, admin/admin) shows the alert going OK → WARNING → CRITICAL → OK at every cycle (see [Testing without a camera](#testing-without-a-camera)). In another terminal, `validation/smoke_test.sh` checks that `ergo_data`, `rula_score` and `ergo_alert` arrive within 60 s (exit 0 or 1).
 
 `start.sh` passes its arguments to the launch file (e.g. `./start.sh use_rviz:=false body_min_age:=1.0`); Ctrl+C stops the pipeline and leaves the containers up; `NO_BROWSER=1` skips opening Grafana.
 
@@ -152,7 +152,7 @@ Launch arguments:
 | `single_body` | `true` | Follow **one person only**: `body_selector` picks the body nearest to the camera and the nodes follow `/humans/bodies/selected` instead of `/humans/bodies/tracked`; `orion_bridge` writes it to the single entity `urn:ngsi-ld:ErgoData:operator`, whatever id the tracker gives it. Set to `false` to follow everybody, one entity per tracker id (see [ROS4HRI conventions](#ros4hri-conventions)). |
 | `body_min_age` | `1.0` | Seconds a body id must be tracked before the ergonomic nodes act on it; raise it to filter ids that live for a fraction of a second. |
 | `use_llm` | `false` | Set to `true` to start `ergo_advisor` (see [Local LLM advisor](#local-llm-advisor-optional)). |
-| `use_robot_reaction` | `false` | Set to `true` to start `ergo_robot_reaction`: when the worst alert among the tracked bodies enters CRITICAL it calls ARISE's `/stop_sequence` (`std_srvs/Trigger`); on WARNING it slows the robot (`speed_scale` 0.5 of ARISE's `/ik_trajectory_node`, back to 1 on OK); on every change it publishes a text for the operator on `/operator_notice` (`std_msgs/String`), shown in ARISE's operator web page (`arise_operator_web`). The robot must be on the same ROS domain: start Ergo with `ROS_DOMAIN_ID=30` (ARISE v2's). |
+| `use_robot_reaction` | `false` | Set to `true` to start `ergo_robot_reaction`: when the worst alert among the tracked bodies enters CRITICAL it calls ARISE's `/stop_sequence` (`std_srvs/Trigger`); on WARNING it slows the robot (`speed_scale` 0.5 of ARISE's `/ik_trajectory_node`, back to 1 on OK); a person lost from view while not OK keeps the robot slow until someone newly seen gets a level; on every change it publishes a text for the operator on `/operator_notice` (`std_msgs/String`), shown in ARISE's operator web page (`arise_operator_web`). The robot must be on the same ROS domain: start Ergo with `ROS_DOMAIN_ID=30` (ARISE v2's). |
 
 ```bash
 # Headless run, no visualization
