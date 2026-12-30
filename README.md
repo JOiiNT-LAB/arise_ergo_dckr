@@ -130,7 +130,6 @@ The first two can be used on their own.
 
 - [Reference](docs/reference.md): how the posture is measured, topics, FIWARE, manual build, tests
 - [What was checked on v2](docs/validation-v2.md), against [v1](docs/validation-v1-baseline.md)
-- [State and next steps](docs/PIANO-v2.md) (in Italian)
 
 ---
 
