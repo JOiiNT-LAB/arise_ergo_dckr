@@ -15,7 +15,7 @@ cd "$(dirname "$(readlink -f "$0")")/.."
 export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-77}
 duration=${DURATION:-120}
 video=${VIDEO_DEVICE:-/dev/video0}
-FIWARE_DIR=${ARISE_FIWARE_DIR:-../arise_fiware}
+FIWARE_DIR=${ARISE_FIWARE_DIR:-components/arise_fiware}
 
 xhost +local:docker >/dev/null 2>&1 || true   # RViz, with use_rviz:=true
 docker compose -f "$FIWARE_DIR/docker-compose.yml" up -d

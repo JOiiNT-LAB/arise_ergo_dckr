@@ -34,6 +34,7 @@ README only.
   under `/humans/bodies/<id>/`, Grafana at localhost:3000, how to see an alert).
 - **Done**: `validation/smoke_test.sh`: checks that `ergo_data`, `rula_score` and `ergo_alert`
   publish within 60 s, exits 0/1.
+**Done 2026-12-30**: README Quick start in steps, `arise_fiware` as a submodule.
 Depends on #7 (a fake posture that reaches CRITICAL). Propose the plan before changing files.
 
 ## 2. Intent recognition benchmark, in arise_llm_app

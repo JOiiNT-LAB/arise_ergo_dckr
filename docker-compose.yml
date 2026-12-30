@@ -1,5 +1,5 @@
-# ARISE Ergo v2. The FIWARE stack is not here: it is the shared arise_fiware
-# repository (Orion-LD on 1026, Grafana on 3000), started separately; start.sh
+# ARISE Ergo v2. The FIWARE stack is not in this file: it is the shared arise_fiware
+# submodule (Orion-LD on 1026, Grafana on 3000), started separately; start.sh
 # starts it when it finds it and registers this project's data there. The optional
 # LLM advisor uses the host's Ollama (systemd, port 11434), not a container.
 name: arise_ergo_v2

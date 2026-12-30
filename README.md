@@ -18,13 +18,54 @@ A complete stack for real-time human ergonomic assessment using a RealSense came
 > |---|---|---|
 > | Ergonomic nodes (`arise_ergo_core`) | `JOiiNT-LAB/arise_ergo_core` (was `ergo_pkg_py`) | `components/arise_ergo_core` |
 > | Messages (`arise_ergo_msgs`) | inside `JOiiNT-LAB/arise_ergo_core` (was `hri_ergonomics_msgs`, inside this repo) | `components/arise_ergo_core/arise_ergo_msgs` |
-> | FIWARE stack, shared with ARISE v2 | `JOiiNT-LAB/arise_fiware` | not a submodule: a checkout next to this one (`../arise_fiware`) |
+> | FIWARE stack, shared with ARISE v2 | `JOiiNT-LAB/arise_fiware` | `components/arise_fiware` |
 >
 > This project's FIWARE data (subscription, Grafana dashboard) is in [`fiware/`](fiware/) and is
 > registered in the shared stack by [`fiware/register.py`](fiware/register.py), in the
 > CrateDB schema `mtarise_ergo`. `hri_face_detect` is no longer part of the pipeline. v1 is tag `v1.0.0`
 > (`main_integration`); [docs/validation-v1-baseline.md](docs/validation-v1-baseline.md) and
 > [docs/validation-v2.md](docs/validation-v2.md) compare the two.
+
+---
+
+## Quick start
+
+On a PC with Linux (tried on Ubuntu), an internet connection and about 15 GB free, with
+[Git](https://git-scm.com), Python 3 and [Docker Engine with the Compose plugin](https://docs.docker.com/engine/install/)
+usable without `sudo` (`docker compose version` must answer):
+
+1. **Download** everything, FIWARE stack included:
+
+   ```bash
+   git clone -b arise-v2 --recurse-submodules https://github.com/JOiiNT-LAB/arise_ergo_dckr.git arise_ergo_v2
+   cd arise_ergo_v2
+   ```
+
+2. **Try it without a camera**, with a synthetic person. The first time it downloads and builds the
+   images: it takes several minutes.
+
+   ```bash
+   ./start.sh --test
+   ```
+
+3. **Look at the result**: Grafana opens on the dashboard (or <http://localhost:3000>, `admin` / `admin`,
+   folder *ARISE Ergo*). In 42 s the alert goes OK → WARNING → CRITICAL → OK, then again. To check
+   from another terminal that the data flow: `validation/smoke_test.sh` (three `OK`).
+
+4. **With the camera**: stop with Ctrl+C, connect an Intel RealSense, then `./start.sh`. The first time,
+   stand still for 2 s, upright and facing the camera, with hips, shoulders and face in view: that is
+   the reference posture of this camera position ([Posture measurement](#posture-measurement)).
+   Without a screen add `use_rviz:=false`. With a plain webcam: `./start.sh --webcam`, only for a demo.
+
+5. **Stop** everything (the data are kept):
+
+   ```bash
+   ./stop.sh
+   docker compose -f components/arise_fiware/docker-compose.yml stop
+   ```
+
+The ports 1026, 3000, 4200, 5432, 8668 and 27017 must be free: stop any other FIWARE stack first (v1's
+too). If ARISE v2 has already started `arise_fiware`, that one is used.
 
 ---
 
@@ -53,7 +94,7 @@ What changed in v1 (branch `feature/ros4hri-ergo-advisor`, merged into `main_int
 
 > **Prerequisites**: an X11 session must be available on the host (this is a desktop/workstation setup, not a headless server) — `$DISPLAY` and `$HOME` are used by `docker-compose.yml` to forward the display into the container for GUI tools like RViz2. On a headless or SSH-only host, start the pipeline with `use_rviz:=false` (see [section 3](#3-launching-the-ros2-pipeline)) — otherwise the RViz2 node will fail with no clear error.
 
-Fetch the ROS2 package submodules under `components/` (required before the first build — an empty `components/` tree will make later steps fail with confusing errors):
+Everything the project needs is in the submodules under `components/`. `start.sh` downloads them if the repository was cloned without `--recurse-submodules`; by hand:
 
 ```bash
 git submodule update --init --recursive
@@ -61,11 +102,7 @@ git submodule update --init --recursive
 
 Copy `.env.example` to `.env` if you need to change `ROS_DOMAIN_ID` (default `26`): `docker-compose.yml` passes it to the container's environment (the image does not bake it in, so `ROS_DOMAIN_ID=77 docker compose up -d` is enough for a test on another domain).
 
-The FIWARE services (Orion-LD, CrateDB, QuantumLeap, Grafana) are the shared [`arise_fiware`](https://github.com/JOiiNT-LAB/arise_fiware) stack. Clone it next to this repository once; `start.sh` starts it when Orion-LD is not running:
-
-```bash
-git clone https://github.com/JOiiNT-LAB/arise_fiware.git ../arise_fiware
-```
+The FIWARE services (Orion-LD, CrateDB, QuantumLeap, Grafana) are the shared [`arise_fiware`](https://github.com/JOiiNT-LAB/arise_fiware) stack, in `components/arise_fiware`; `start.sh` starts it when Orion-LD is not running. `ARISE_FIWARE_DIR` points it to another checkout.
 
 `start.sh` builds the image the first time if it is missing. To build it by hand (compose project `arise_ergo_v2`, image `arise_ergo_v2:jazzy` from [Dockerfile.jazzy](Dockerfile.jazzy): ROS 2 Jazzy (Vulcanexus), Ubuntu 24.04, Python 3.12, container `arise_ergo_v2`), then start it:
 
@@ -104,7 +141,7 @@ Every dependency is in the image (apt and pip, see [Dockerfile.jazzy](Dockerfile
 
 ## 3. Launching the ROS2 Pipeline
 
-**Quick start, from the host.** After cloning with submodules and cloning `arise_fiware` next to this repository ([section 1](#1-docker-setup)), two scripts do everything:
+**From the host.** Two scripts do everything:
 
 ```bash
 ./start.sh          # build the image if missing, start arise_fiware if needed, register fiware/,

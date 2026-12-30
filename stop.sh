@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Stops the pipeline (if running) and this project's containers. The shared FIWARE
-# stack (arise_fiware) keeps running: stop it from its own repository if no other
-# project needs it. Volumes are kept.
+# stack (arise_fiware) keeps running; if no other project needs it:
+#   docker compose -f components/arise_fiware/docker-compose.yml stop
+# Volumes are kept.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 

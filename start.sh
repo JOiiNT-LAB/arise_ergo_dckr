@@ -18,11 +18,20 @@
 #
 # The image (arise_ergo_v2:jazzy) is built the first time, if it is not there yet.
 #
-# The FIWARE stack is the arise_fiware repository, looked for in ../arise_fiware
-# (override with ARISE_FIWARE_DIR). Set NO_BROWSER=1 not to open Grafana.
+# The FIWARE stack is the arise_fiware submodule (ARISE_FIWARE_DIR: another checkout). If
+# Orion-LD already runs, e.g. started by ARISE v2, that stack is used. Set NO_BROWSER=1 not to open Grafana.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
-FIWARE_DIR=${ARISE_FIWARE_DIR:-../arise_fiware}
+FIWARE_DIR=${ARISE_FIWARE_DIR:-components/arise_fiware}
+
+# Submodules not downloaded (cloned without --recurse-submodules): get them now.
+if git submodule status 2>/dev/null | grep -q '^-'; then
+  git submodule update --init
+fi
+if [ ! -f components/arise_ergo_core/README.md ]; then
+  echo "components/ is empty: clone the repository with git (a ZIP has no submodules), see README.md." >&2
+  exit 1
+fi
 
 launch=arise_ergo.launch.py
 defaults=(body_min_age:=4.0)
@@ -42,8 +51,7 @@ if ! curl -sf http://localhost:1026/version >/dev/null; then
   if [ -f "$FIWARE_DIR/docker-compose.yml" ]; then
     docker compose -f "$FIWARE_DIR/docker-compose.yml" up -d
   else
-    echo "Orion-LD is not running and arise_fiware is not in $FIWARE_DIR:" >&2
-    echo "start it, set ARISE_FIWARE_DIR, or run with use_orion:=false." >&2
+    echo "Orion-LD is not running and there is no arise_fiware in $FIWARE_DIR (ARISE_FIWARE_DIR)." >&2
   fi
 fi
 

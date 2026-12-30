@@ -20,3 +20,7 @@
 	path = components/hri_rviz
 	url = https://github.com/ros4hri/hri_rviz.git
 	branch = humble-devel
+[submodule "components/arise_fiware"]
+	path = components/arise_fiware
+	url = https://github.com/JOiiNT-LAB/arise_fiware.git
+	branch = main

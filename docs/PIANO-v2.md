@@ -36,7 +36,7 @@ Stato su GitHub controllato il 2026-12-21; tutti i repo sono pubblici.
 | `components/arise_ergo_core` | `arise_ergo_core` (rinominato da `ergo_pkg_py`, il vecchio URL rimanda qui) | `arise-v2` | pushato, allineato; default branch `arise-v2` |
 | `components/arise_ergo_core/arise_ergo_msgs` | dentro `arise_ergo_core` (2026-12-20) | `arise-v2` | pushato col core |
 | `components/hri_body_detect` | `ros4hri/hri_body_detect` | tag 3.4.1 | upstream, invariato |
-| `~/Projects/arise_fiware` | `arise_fiware` (condiviso con ARISE v2) | `main` | pushato, allineato |
+| `components/arise_fiware` | `arise_fiware` (condiviso con ARISE v2) | `main` | submodule dal 2026-12-30: un solo download |
 
 Docker (tutto fermo): immagine `arise_ergo_v2:jazzy` (container `arise_ergo_v2`), stack
 `arise_fiware` (container `fiware_*`, volumi `arise_fiware_*`), baseline v1 (`v1b_*`, immagini
@@ -70,7 +70,7 @@ Dettagli e numeri: [validation-v2.md](validation-v2.md).
      a Jazzy *e* al DDS Enabler, allineandosi ad ARISE v2). Fatto il 2026-12-19, punto 5bis.
 2. **Applicare le decisioni** del punto 1, ciascuna con commit suo, e rifare il confronto:
    ```bash
-   cd ~/Projects/arise_fiware && docker compose up -d          # solo se la v1 è spenta
+   docker compose -f ~/Projects/arise_ergo_v2/components/arise_fiware/docker-compose.yml up -d          # solo se la v1 è spenta
    cd ~/Projects/arise_ergo_v2 && ROS_DOMAIN_ID=77 docker compose up -d arise_ergo
    docker exec arise_ergo_v2 bash -c 'source /opt/vulcanexus/jazzy/setup.bash && cd $ROS_WS && colcon build --symlink-install && source install/setup.bash && colcon test --packages-select arise_ergo_core; colcon test-result --all'
    ROS_DOMAIN_ID=77 validation/record_run.sh arise_ergo_v2 jazzy \
